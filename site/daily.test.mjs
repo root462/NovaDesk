@@ -22,17 +22,17 @@ test("dailyOf: the newest out by the cut with every file and a green run", () =>
   const cut = at("2026-11-15T20:00:00Z");
   const r = (version, published, files, green) => ({ version, published, files, green });
   const list = [
-    r("0.1.9", "2026-11-15T20:00:01Z", 31, true), // after the cut
-    r("0.1.8", "2026-11-15T19:00:00Z", 31, false), // red or no run
-    r("0.1.7", "2026-11-15T18:00:00Z", 30, true), // a file short
-    r("0.1.6", "2026-11-15T17:00:00Z", 31, true),
-    r("0.1.5", "2026-11-15T16:00:00Z", 31, true),
+    r("0.1.9", "2026-11-15T20:00:01Z", RELEASE_FILES, true), // after the cut
+    r("0.1.8", "2026-11-15T19:00:00Z", RELEASE_FILES, false), // red or no run
+    r("0.1.7", "2026-11-15T18:00:00Z", RELEASE_FILES - 1, true), // a file short
+    r("0.1.6", "2026-11-15T17:00:00Z", RELEASE_FILES, true),
+    r("0.1.5", "2026-11-15T16:00:00Z", RELEASE_FILES, true),
   ];
-  assert.equal(RELEASE_FILES, 31);
+  assert.equal(RELEASE_FILES, 15);
   assert.equal(dailyOf(list, cut).version, "0.1.6");
   assert.equal(dailyOf([...list].reverse(), cut).version, "0.1.6");
   assert.equal(dailyOf(list.slice(0, 3), cut), null);
-  assert.equal(dailyOf([r("0.1.10", null, 31, true)], cut), null);
+  assert.equal(dailyOf([r("0.1.10", null, RELEASE_FILES, true)], cut), null);
 });
 
 // --- the cron and the feed ---

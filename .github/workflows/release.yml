@@ -89,8 +89,12 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p dist
-          ditto -c -k --sequesterRsrc --keepParent novadesk.app "dist/novadesk-darwin-$ARCH.zip"
-          hdiutil create -volname novadesk -srcfolder novadesk.app -ov -format UDZO "dist/novadesk-darwin-$ARCH.dmg"
+          rm -rf .dmg
+          mkdir -p .dmg
+          ditto novadesk.app .dmg/novadesk.app
+          ln -s /Applications .dmg/Applications
+          hdiutil create -volname novadesk -srcfolder .dmg -ov -format UDZO "dist/novadesk-darwin-$ARCH.dmg"
+          rm -rf .dmg
       - name: Notarise (optional)
         env:
           APPLE_ID: ${{ secrets.APPLE_ID }}
@@ -100,14 +104,12 @@ jobs:
         if: env.APPLE_ID != ''
         run: |
           set -euo pipefail
-          for f in "dist/novadesk-darwin-$ARCH.zip" "dist/novadesk-darwin-$ARCH.dmg"; do
-            xcrun notarytool submit "$f" --apple-id "$APPLE_ID" --team-id "$APPLE_TEAM_ID" --password "$APPLE_APP_PASSWORD" --wait
-          done
+          xcrun notarytool submit "dist/novadesk-darwin-$ARCH.dmg" --apple-id "$APPLE_ID" --team-id "$APPLE_TEAM_ID" --password "$APPLE_APP_PASSWORD" --wait
           xcrun stapler staple "dist/novadesk-darwin-$ARCH.dmg" || true
       - uses: actions/upload-artifact@v4
         with:
           name: macos-${{ matrix.arch }}
-          path: dist/novadesk-darwin-${{ matrix.arch }}.*
+          path: dist/novadesk-darwin-${{ matrix.arch }}.dmg
           if-no-files-found: error
 
   linux:
@@ -150,7 +152,11 @@ jobs:
       - uses: actions/setup-go@v5
         with:
           go-version-file: go.mod
-      - name: Build CLIs and Windows apps
+      - name: Install NSIS
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y nsis
+      - name: Build CLIs and Windows installers
         env:
           VERSION: ${{ needs.prepare.outputs.version }}
         run: |

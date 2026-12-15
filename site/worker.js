@@ -42,8 +42,9 @@
 //   /c/<id>/og.jpg         its link preview's picture, drawn by headless
 //                          Chrome (BROWSER) and kept in R2 (CARDS)
 //   /download              the Apple Silicon dmg
-//   /download/mac-arm64    the same;  /download/mac-intel  the Intel dmg
-//   /download/windows      the Windows app (x64);  /download/windows-arm64
+//   /download/mac-arm64    the Apple Silicon dmg (drag to Applications)
+//   /download/mac-intel    the Intel dmg (drag to Applications)
+//   /download/windows      the Windows installer (x64);  /download/windows-arm64
 //   /download/linux        the Linux app (x86-64); /download/linux-arm64
 //   /download/<file>       any file of the newest release, by name
 //   /download/stable, /download/stable/<platform or file>
@@ -110,9 +111,9 @@ const SHORT = {
   "mac-arm64": "novadesk-darwin-arm64.dmg",
   "mac-intel": "novadesk-darwin-amd64.dmg",
   "mac-amd64": "novadesk-darwin-amd64.dmg",
-  windows: "novadesk-windows-amd64.exe",
-  "windows-amd64": "novadesk-windows-amd64.exe",
-  "windows-arm64": "novadesk-windows-arm64.exe",
+  windows: "novadesk-windows-amd64-setup.exe",
+  "windows-amd64": "novadesk-windows-amd64-setup.exe",
+  "windows-arm64": "novadesk-windows-arm64-setup.exe",
   linux: "novadesk-linux-amd64",
   "linux-amd64": "novadesk-linux-amd64",
   "linux-arm64": "novadesk-linux-arm64",
@@ -950,7 +951,7 @@ async function channelRelease(ctx, env, channel, pick) {
 // never goes back. Until the first pick it isn't known (503). The Docker
 // image's daily tag follows this feed (.github/workflows/docker-daily.yml).
 const DAILY_HOUR = 20;
-export const RELEASE_FILES = 31; // the dmgs, zips, apps, CLIs, their patches from the release before and DELTAS.json, SHA256SUMS and its signature
+export const RELEASE_FILES = 15; // the dmgs, Linux apps, Windows installers, CLIs, SHA256SUMS and its signature (patches are optional)
 const SOURCE = "root462/NovaDesk"; // where the tags and their CI runs are
 const DAILY_ASKS = 6; // tag lookups (ten versions each) one pick makes at most
 

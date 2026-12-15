@@ -4192,20 +4192,20 @@ trusted to the site over HTTPS and the SHA-256 the site gives.
 
 ### Patches
 
-A release carries, beside each file an update installs, a patch from the
+A release carries, beside each file an update installs (the Linux apps and
+CLIs; desktop installers are not patched), a patch from the
 release just before it, and `DELTAS.json` listing them: each patch's
 file, the release it is from, and the SHA-256 of what it applies to and
 of what it makes. A novadesk that runs that release's file as it came takes
 the patch, about 4.5 MB, in place of the whole file (45 to 115 MB):
 between v0.1.6314 and v0.1.6315 the Linux app's patch is 4,440,457 bytes
-for 115,740,504, the Mac app's (arm64) 4,587,443 for its 45,481,383-byte
-zip. From further back, or from a build of its own, there is no patch
+for 115,740,504. From further back, or from a build of its own, there is no patch
 and the whole file is downloaded as before.
 
 The patches are `zstd -19 --long --patch-from` frames, made in
 `root462/NovaDesk`'s publish job by `build/delta` before
 `SHA256SUMS` is written, so they and `DELTAS.json` are in the signed list
-and attested like every other file (a release has 31 files with them, 17
+and attested like every other file (a release has 25 files with them, 15
 without). The job decodes each one again with novadesk's decoder and fails
 when one doesn't make its file. A Mac app's zip changes almost whole from
 one version to the next, so its patch is between the two apps' files laid
@@ -4254,7 +4254,7 @@ in settings.json, and the app and `novadesk update` both follow it.
 
 Daily is one version a day. Each day at 20:00 UTC it becomes the newest
 release out by then whose Test run on `main` passed (the run on the
-release's own commit) and that has all of its 31 files; a day with no
+release's own commit) and that has all of its 15 files; a day with no
 such release keeps the day before's. A release marked urgent goes to Daily
 at once. What's new lists every version since yours as one list, and the
 Version row names the newest out on Every version as it does on Stable.
@@ -4313,9 +4313,15 @@ make build            # ./novadesk with the desktop app (needs cgo + the platfor
 make app              # macOS: novadesk.app, a menu bar app with no Dock icon
 make cli              # terminal-only build, no cgo, cross-compiles anywhere
 make release          # dist/: native app build + cli builds for every platform
-make release-windows  # dist/: the Windows app, amd64 and arm64 (cross-compiles)
+make release-windows  # dist/: Windows installers, amd64 and arm64 (cross-compiles; needs makensis)
 make release-linux    # dist/: the Linux app for this machine's arch
 ```
+
+Windows desktop releases are per-user NSIS installers
+(`build/windows/installer.nsi`) with an optional desktop shortcut; macOS
+releases are DMGs holding `novadesk.app` and an `Applications` link to drag it
+onto. The desktop app is published only as these installers; the Linux app and
+CLIs stay raw files.
 
 The release targets and `make app` pack the UI's files into one zip first
 (`make assets-pack`, `build/assetpack`; embedded by `-tags packedassets`),

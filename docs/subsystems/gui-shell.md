@@ -2882,8 +2882,13 @@ blank with the error in the footer for 8 s (WaiooT on X,
 
 ### Where Windows installs novadesk
 
-There is no installer: the Windows exe opened from Downloads, the Desktop
-or a temp folder installs itself (`update.Settle`, called from `gui.Run`).
+Windows desktop releases ship an NSIS installer
+(`build/windows/installer.nsi`, built by `make release-windows`) that
+installs per user under `%LOCALAPPDATA%\Programs\novadesk`, offers an optional
+desktop shortcut, and removes its files on uninstall. The self-install below
+still runs for raw exe builds (older downloads and development builds): a
+Windows exe opened from Downloads, the Desktop or a temp folder installs
+itself (`update.Settle`, called from `gui.Run`).
 So does one still named as the site's download (`novadesk-windows-amd64.exe`,
 `… (1).exe`; `downloadName`) anywhere else, as a browser saving to
 `D:\下载` or a download moved into a folder and updated in place there
