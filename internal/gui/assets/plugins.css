@@ -274,6 +274,7 @@ body.window .pm-manual { --bleed-l: 16px; }
    label whole, its field taking what room is left */
 .pm-mrow { flex: 1 1 240px; min-width: 0; display: flex; align-items: center; gap: 8px; }
 .pm-mrow > button { flex: none; }
+.pm-mrow > .pm-foot { flex: none; padding: 0; gap: 0; white-space: nowrap; }
 .pm-mrow > .pm-minput { flex: 1 1 0; min-width: 0; }
 .pm-minput { flex: 1; min-width: 180px; height: 26px; padding: 0 9px; border-radius: 7px; border: 1px solid var(--line); background: var(--card); color: var(--fg); font: var(--code-style, normal) var(--code-weight, 400) 12px var(--code-font, var(--code)); font-stretch: var(--code-stretch, 100%); outline: none; }
 .pm-minput:focus { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 18%, transparent); }

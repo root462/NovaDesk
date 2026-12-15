@@ -1211,7 +1211,7 @@
       out.push(...market(all));
       // a kind picked keeps the week's picks; pluginglide.js glides the bar up
       if (window.pmGlide) out.push(pmGlide.room(kindPick, page));
-      out.push(manual(), footer());
+      out.push(manual(footer()));
       if (mine?.registry) {
         out.push(regBox = regBox || el("div", "pm-registry"));
         import("./registry.js").then(() => pmRegistry(regBox, mine, askNPM), statusTErr);
@@ -1276,7 +1276,7 @@
   }
 
   // a package or a folder the market doesn't list
-  function manual() {
+  function manual(extra) {
     const box = el("form", "pm-manual");
     box.append(el("span", "pm-mlabel", t("Have one in mind?")));
     const spec = el("input", "pm-minput");
@@ -1303,6 +1303,7 @@
     // picker (`novadesk web` can't, and the market says so)
     if (mine?.picker) row.append(browse(spec, go));
     row.append(go);
+    if (extra) row.append(extra);
     return box;
   }
 
