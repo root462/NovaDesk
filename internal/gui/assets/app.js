@@ -20090,6 +20090,30 @@ function renderSettings() {
   $("#wslAgentsSegs").replaceChildren(segs([["off", t("Off")], ["on", t("On")]], s.noWSLAgents ? "off" : "on",
     (v) => savePrefs({ ...keep, noWSLAgents: v === "off" })));
   renderSessionTerminal(s, keep);
+  // where plugins are installed: moved by the backend, then reloaded here
+  {
+    const path = $("#pluginDirPath"), row = $("#pluginDirRow");
+    if (row && path) {
+      path.textContent = s.pluginDirPath || "";
+      path.title = s.pluginDirPath || "";
+      $("#pluginDirReset").hidden = !s.pluginDir;
+      const savePluginDir = async (body) => {
+        try {
+          const ns = await writingPrefs(api("settings/plugin-dir", body));
+          prefs = state.settings = ns;
+          renderSettings();
+          status(t("Saved"), "ok", 1500);
+        } catch (e) { statusTErr(e); }
+      };
+      $("#pluginDirChange").onclick = async () => {
+        try {
+          const r = await api("plugins/choose", {});
+          if (r.dir) await savePluginDir({ dir: r.dir });
+        } catch (e) { statusTErr(e); }
+      };
+      $("#pluginDirReset").onclick = () => savePluginDir({ reset: true });
+    }
+  }
   // Omarchy's Bar icon row, drawn by baricon.js on Omarchy alone
   if (window.bootPrefs?.omarchy) modDraw("renderBarIcon", () => import("./baricon.js"), () => renderBarIcon());
   // what it does in its tooltip (#2120), and where the Mac lists it

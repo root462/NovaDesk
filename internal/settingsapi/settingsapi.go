@@ -592,6 +592,12 @@ func Merge(body []byte, cur settings.Settings, web bool) (settings.Settings, err
 	var zone string
 	_ = json.Unmarshal(fields["clockZone"], &zone)
 	in.ClocksSetIn(cur, zone)
+	// the plugin folder is changed by its own control, which moves the plugins
+	if _, sent := fields["pluginDir"]; !sent || web {
+		in.PluginDir = cur.PluginDir
+	} else if strings.TrimSpace(in.PluginDir) != strings.TrimSpace(cur.PluginDir) {
+		return in, fmt.Errorf("the plugin folder is changed with the plugin folder control, not here")
+	}
 	// and the text size, which the keyboard changes too (text-size)
 	in.TextSize = cur.TextSize
 	// and the quick panel's shortcut, set on its own (panel-shortcut)

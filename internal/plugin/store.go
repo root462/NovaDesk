@@ -157,8 +157,17 @@ func cutPackageJSON() {
 	_ = edit.WriteAtomic(pj, head)
 }
 
-// Dir is the folder novadesk installs npm plugins into.
-func Dir() string { return filepath.Join(settings.Dir(), "plugins") }
+// Dir is the folder novadesk installs npm plugins into: settings.PluginDir
+// when set, else plugins/ in novadesk's data folder.
+func Dir() string {
+	if d := configuredDir(); d != "" {
+		return d
+	}
+	return DefaultDir()
+}
+
+// DefaultDir is the plugins folder used when Settings.PluginDir is empty.
+func DefaultDir() string { return filepath.Join(settings.Dir(), "plugins") }
 
 // AuthPath is the plugins' sign-ins, OpenCode's auth.json in shape.
 func AuthPath() string { return filepath.Join(settings.Dir(), "plugin-auth.json") }

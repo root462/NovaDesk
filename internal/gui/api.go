@@ -560,8 +560,10 @@ func currentFX() fxJSON {
 type settingsJSON struct {
 	settings.Settings
 	Version string `json:"version"`
-	Dir     string `json:"dir"`     // where novadesk keeps its files, as shown
-	Gateway string `json:"gateway"` // the local endpoint
+	Dir     string `json:"dir"` // where novadesk keeps its files, as shown
+	// PluginDirPath is where plugins are installed now, as shown
+	PluginDirPath string `json:"pluginDirPath"`
+	Gateway       string `json:"gateway"` // the local endpoint
 	// Builtins are the built-in plugins: each one's switch, whether it
 	// runs and what of it is in use (builtins.go)
 	Builtins []builtinJSON `json:"builtins"`
@@ -1081,7 +1083,7 @@ func codexWindowUnder(st settings.Settings, model string) *codexRunWindow {
 }
 
 func settingsState() settingsJSON {
-	s := settingsJSON{Settings: settings.Load(), Version: Version, Dir: tilde(settings.Dir()), Portable: settings.Portable() != "", Gateway: gateway.URL()}
+	s := settingsJSON{Settings: settings.Load(), Version: Version, Dir: tilde(settings.Dir()), PluginDirPath: tilde(plugin.Dir()), Portable: settings.Portable() != "", Gateway: gateway.URL()}
 	s.AddrEnv = os.Getenv("NOVADESK_ADDR")
 	s.NameEnv = settings.EnvName()
 	s.Log = tilde(applog.Current())

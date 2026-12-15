@@ -181,8 +181,8 @@ type pluginEntryJSON struct {
 	// listed; IsAgent is whether its package has one, said of one switched
 	// off too; InNovaDeskOnly is whether all it has runs in novadesk itself,
 	// middleware and an agent, no provider to sign in to
-	Agent        *pluginAgentJSON `json:"agent,omitempty"`
-	IsAgent      bool             `json:"isAgent,omitempty"`
+	Agent          *pluginAgentJSON `json:"agent,omitempty"`
+	IsAgent        bool             `json:"isAgent,omitempty"`
 	InNovaDeskOnly bool             `json:"inNovaDeskOnly,omitempty"`
 	// IsPage is whether it is a page plugin as Discover reads one
 	// (plugin.SaysPage): a page whose module of its own, if any, is its
@@ -863,6 +863,27 @@ func pluginRoutes(mux *http.ServeMux, w Windows) {
 			return
 		}
 		writeJSON(rw, map[string]string{"dir": dir})
+	})
+	// where plugins are installed: moves what is installed there and saves it;
+	// reset returns to plugins/ in novadesk's data folder
+	mux.HandleFunc("POST /api/settings/plugin-dir", func(rw http.ResponseWriter, r *http.Request) {
+		var in struct {
+			Dir   string `json:"dir"`
+			Reset bool   `json:"reset"`
+		}
+		if err := json.NewDecoder(io.LimitReader(r.Body, 4<<10)).Decode(&in); err != nil && !errors.Is(err, io.EOF) {
+			fail(rw, err)
+			return
+		}
+		target := in.Dir
+		if in.Reset {
+			target = ""
+		}
+		if err := plugin.ChangeDir(target); err != nil {
+			fail(rw, err)
+			return
+		}
+		writeJSON(rw, settingsState())
 	})
 	// Check for updates: npm asked now for each plugin's newest version,
 	// or one plugin's (spec, its page's Check), with the list as it then

@@ -17,6 +17,7 @@ import (
 	"net/netip"
 	"net/url"
 	"os"
+	"path/filepath"
 	"reflect"
 	"runtime"
 	"slices"
@@ -261,6 +262,10 @@ type Settings struct {
 	PluginProxy string `json:"pluginProxy,omitempty"`
 	// PluginProxyCustom is PluginProxy's ProxyCustom.
 	PluginProxyCustom string `json:"pluginProxyCustom,omitempty"`
+	// PluginDir is where plugins and their dependencies are installed
+	// (plugin.Dir()); "" is the default: plugins/ in novadesk's data
+	// folder. Set by the plugin folder control, which moves what is there.
+	PluginDir string `json:"pluginDir,omitempty"`
 	// UpdateProxy is the proxy novadesk's own update goes through: the
 	// update feed, the release notes and the release's file (moonlityu on
 	// X: models direct, updates through a proxy). "" follows Proxy, as
@@ -3461,6 +3466,9 @@ func saveOwn(s Settings, recording, reads bool) error {
 	if s.Accent != "" && !validAccent.MatchString(s.Accent) {
 		return fmt.Errorf("accent must be a colour as #rrggbb, not %q", s.Accent)
 	}
+	if s.PluginDir != "" && !filepath.IsAbs(s.PluginDir) {
+		return fmt.Errorf("plugin folder must be an absolute path, not %q", s.PluginDir)
+	}
 	if w := s.WallpaperShow; w != 0 && (w < WallpaperShowMin || w > WallpaperShowMax) {
 		return fmt.Errorf("how much the background image shows is %d%% to %d%%, not %d%%", WallpaperShowMin, WallpaperShowMax, w)
 	}
@@ -3910,6 +3918,7 @@ func saveOwn(s Settings, recording, reads bool) error {
 
 func (s Settings) normal() Settings {
 	s.Name = CleanName(s.Name)
+	s.PluginDir = strings.TrimSpace(s.PluginDir)
 	s.ClaudeWaysOut = cleanWaysOut(s.ClaudeWaysOut)
 	if s.Theme == "" {
 		s.Theme = "system"
