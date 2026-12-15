@@ -568,7 +568,7 @@ body.window.mac .side-top { height: calc(50px / var(--zoom, 1)); padding: calc(2
 body.side-nav #nav { position: relative; left: auto; top: auto; transform: none; display: flex; flex-direction: column; gap: 1px; padding: 0; border-radius: 0; }
 body.side-nav .nav-gl { display: block; padding: 14px 8px 4px; font-size: 11px; font-weight: calc(500 + var(--ui-shift, 0)); letter-spacing: .04em; color: var(--muted); }
 body.side-nav .nav-gl:first-child { padding-top: 2px; }
-body.side-nav #nav > button[data-view="plugins"] { display: none; }
+body.side-nav #nav > button[data-view="plugins"] { display: none !important; }
 body.side-nav :is(#nav button[data-view], #prefs) {
   display: flex; align-items: center; justify-content: flex-start; gap: 9px;
   width: 100%; height: 30px; padding: 0 8px; border-radius: 7px;
