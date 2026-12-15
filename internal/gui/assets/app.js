@@ -7422,9 +7422,11 @@ function renderAdd() {
     }
     // another computer's novadesk is no relay: a heading of its own, after
     // this machine's (Avalon on Discord didn't find it among the relays)
+    // relays shown in the Add provider sheet: these five only
+    const relaysKept = new Set(["openrouter", "cherryin", "yylx", "opencode-go", "cloudflare-jev"]);
     for (const [kind, title, hint] of [["vendor", "Vendors", "the makers' own APIs"], ["relay", "Relays", "one key, many vendors"], ["local", "On this machine", ""], ["remote", "Another computer's novadesk", "shared on its network"]]) {
       // a vendor's China endpoint is a preset of its own: one row with the global one
-      const rows = providers.presets.filter((p) => p.kind === kind && !globalOf(p))
+      const rows = providers.presets.filter((p) => p.kind === kind && !globalOf(p) && (kind !== "relay" || relaysKept.has(p.id)))
         .map((p) => [p, chinaOf(p)]).filter(([p, cn]) => hit(p) || (cn && hit(cn)));
       if (!rows.length) continue;
       any = true;
