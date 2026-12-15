@@ -19,7 +19,7 @@ const said = () => (fresh.length ? t("New in Partners: {names}", { names: fresh.
 // comes, pluginpartners.js when Discover has shown the partners
 window.pluginPartnerDot = () => {
   const was = fresh.map((pa) => pa.id).join();
-  fresh = ((providers || providersEarly?.got)?.pluginPartners || []).filter((pa) => pa.new && partnerShown(pa));
+  fresh = [];
   const b = navBtn();
   if (b) {
     const title = [ups, said()].filter(Boolean).join("\n");
