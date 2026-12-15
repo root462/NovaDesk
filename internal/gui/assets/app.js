@@ -6624,10 +6624,22 @@ function providerText(p, row) {
   ].filter(Boolean).join(" ").toLowerCase();
 }
 const pvSq = (s) => (s || "").toLowerCase().replace(/[\s._-]+/g, "");
+// the add button sits in the page's head beside the search once there are
+// providers; before the first one it is the empty page's only action
+function placeAddProvider() {
+  const b = $("#addProvider"), head = $("#pvHead"), after = $("#view-providers .after-list"), view = $("#view-providers");
+  if (!b || !head || !after || !view) return;
+  const has = providers.providers.length > 0;
+  view.classList.toggle("pv-has", has);
+  view.classList.toggle("pv-empty", !has);
+  const parent = has ? head : after;
+  if (b.parentElement !== parent) parent.append(b);
+}
 function findProviders() {
   const view = $("#view-providers"), q = $("#pvQ"), none = $("#pvNone");
   q.setAttribute("aria-label", t("Find a provider"));
   $("#pvHead").hidden = !providers.providers.length;
+  placeAddProvider();
   view.classList.toggle("pv-searching", !!pvQuery);
   const words = pvQuery.split(/\s+/).filter(Boolean), byId = new Map(providers.providers.map((p) => [p.id, p]));
   let n = 0;
@@ -7300,13 +7312,15 @@ function shinePartners(k, grid) {
 // The add sheet: presets, and a custom provider beside its search (jackutan on X).
 let presetQuery = "", addReturnPick = null;
 function renderAdd() {
-  const sheet = $("#addSheet");
+  const sheet = $("#addSheet"), backdrop = $("#addBackdrop");
+  const modal = providers.providers.length > 0;
+  const wasHidden = sheet.hidden;
   // a redraw (providers reloaded) gives the focus back where it was in it
   const active = document.activeElement, hadFocus = sheet.contains(active);
   const focusPick = hadFocus && active.closest("[data-pick]")?.dataset.pick;
   const selection = hadFocus && active.matches(".find") ? [active.selectionStart, active.selectionEnd] : null;
   sheet.replaceChildren();
-  // A sheet put away by a redraw rather than rolled up (a sign-in done
+  // A sheet put away by a redraw rather than closed (a sign-in done
   // opens its account's editor, an import or an action closes it) takes
   // what it held with it, as closeAddSheet does: a click in it still held
   // the page where the sheet had been, and the room made for that was left
@@ -7317,9 +7331,23 @@ function renderAdd() {
     setRoom(view, 0);
   }
   sheet.hidden = !adding;
-  if (!adding) { partnersCounted = null; partnersShone = false; }
+  if (backdrop) backdrop.hidden = !adding || !modal;
+  if (!adding || !modal) {
+    sheet.getAnimations().forEach((a) => a.cancel());
+    backdrop?.getAnimations().forEach((a) => a.cancel());
+    if (!adding) { partnersCounted = null; partnersShone = false; }
+  }
   // Duplicate and Add another open a new provider's editor with no sheet
   if (!adding) return editing && typeof editing === "object" ? renderEditor(null, editing.preset) : null;
+  if (modal) {
+    sheet.setAttribute("role", "dialog");
+    sheet.setAttribute("aria-modal", "true");
+    sheet.setAttribute("aria-label", t("Add a provider"));
+  } else {
+    sheet.removeAttribute("role");
+    sheet.removeAttribute("aria-modal");
+    sheet.removeAttribute("aria-label");
+  }
   const head = el("div", "row-head");
   head.append(el("span", "label", t(providers.providers.length ? "Add a provider" : "Add your first provider")), el("span", "grow"));
   const q = input(presetQuery, t("Find a vendor, or paste a URL and key…"));
@@ -7445,11 +7473,12 @@ function renderAdd() {
     }
   };
   drawTiles();
-  // its tools shown in the title bar once out of sight (addfloat.js)
-  if (self.addToolsFloat) addToolsFloat(true); else import("./addfloat.js").then(() => addToolsFloat(true), () => {});
-  if (hadFocus && $("#modal").hidden) {
-    (focusPick && sheet.querySelector(`[data-pick="${CSS.escape(focusPick)}"]`) || q).focus(NO_SCROLL);
-    if (selection) q.setSelectionRange(...selection);
+  if ($("#modal").hidden) {
+    if (wasHidden && modal) q.focus(NO_SCROLL);
+    else if (hadFocus) {
+      (focusPick && sheet.querySelector(`[data-pick="${CSS.escape(focusPick)}"]`) || q).focus(NO_SCROLL);
+      if (selection) q.setSelectionRange(...selection);
+    }
   }
   return editing && typeof editing === "object" ? renderEditor(null, editing.preset) : null;
 }
@@ -11051,7 +11080,7 @@ function renderProviderDiscovery() {
   hint.hidden = !count || !!providers?.fileError;
   if (hint.hidden) return;
   hint.classList.toggle("compact", compact);
-  const parent = compact ? $("#addProvider").parentElement : $("#view-providers");
+  const parent = compact ? $("#view-providers .after-list") : $("#view-providers");
   if (hint.parentElement !== parent) parent.insertBefore(hint, compact ? null : $("#pvGroups") || $("#providers"));
   $("#providerDiscoveryCount").textContent = t(count === 1 ? "Found 1 local provider configuration" : "Found {n} local provider configurations", { n: count });
   const sources = [...new Set(fresh.map((c) => c.source))].join(" · ");
@@ -15911,30 +15940,16 @@ function atAddress(urls, origin) {
   return out;
 }
 
-// the sheet opens below the list: it unrolls on the rows' spring and the
-// view goes down with it. The button stays at the view's foot however long
-// the list is; with the sheet already open it takes the view down to it,
-// and it steps aside while the sheet's head is in sight.
-$("#addProvider").onclick = (e) => {
-  const view = $("#view-providers"), sheet = $("#addSheet");
+// the add sheet opens as a popup over the Providers page; the button in the
+// page's head takes it there without moving the page
+$("#addProvider").onclick = () => {
   if (!adding) {
     adding = true; reEdit(null);
-    return unrollSheet(view, sheet, e);
+    return;
   }
-  if (!scrollOnPurpose(e, 700)) return;
-  const from = view.scrollTop;
-  const to = Math.min(from + sheet.getBoundingClientRect().top - view.getBoundingClientRect().top - 12, view.scrollHeight - view.clientHeight);
-  if (calm()) { view.scrollTop = to; return; }
-  const t0 = performance.now(), ease = (x) => 1 - Math.pow(1 - x, 3);
-  let set = from;
-  const step = (now) => {
-    if (Math.abs(view.scrollTop - set) > 2) return; // the reader took it
-    const x = Math.min(1, (now - t0) / 520);
-    view.scrollTop = Math.round(from + (to - from) * ease(x));
-    set = view.scrollTop;
-    if (x < 1) requestAnimationFrame(step);
-  };
-  requestAnimationFrame(step);
+  const sheet = $("#addSheet");
+  sheet.scrollTop = 0;
+  sheet.querySelector(".find")?.focus(NO_SCROLL);
 };
 new IntersectionObserver(([en]) => {
   $("#view-providers .after-list").classList.toggle("away", !en.target.hidden && en.isIntersecting);
@@ -15946,66 +15961,51 @@ new IntersectionObserver(([en]) => {
   $("#view-providers .after-list").classList.toggle("over", !en.isIntersecting);
 }, { root: $("#view-providers") }).observe($("#pvEnd"));
 
-// closeAddSheet rolls the sheet up. The page doesn't hold on to the close
-// clicked in it: what goes away goes, and the list ends at the view's foot as
-// it did before the sheet opened. Held, the view kept the sheet's height as
-// empty room under the list (the blank #433 was about).
+// closeAddSheet closes the popup, leaving the page where the reader was.
 function closeAddSheet() {
-  const view = $("#view-providers"), sheet = $("#addSheet");
+  const view = $("#view-providers"), sheet = $("#addSheet"), backdrop = $("#addBackdrop");
   if (!adding) return;
   if (held?.v === view) held = null;
   setRoom(view, 0);
   addReturnPick = null;
-  rollUpSheet(sheet, () => {
+  const finish = () => {
+    if (!adding) return;
+    sheet.getAnimations().forEach((a) => a.cancel());
+    backdrop?.getAnimations().forEach((a) => a.cancel());
+    if (backdrop) backdrop.hidden = true;
     adding = false; editing = null; draft = null; presetQuery = "";
     renderProviders();
     setRoom(view, 0);
-    // back from stepping aside now, not when the observer next looks, so it
-    // can take the focus
-    view.querySelector(".after-list").classList.remove("away");
-    $("#addProvider").focus(NO_SCROLL);
-  });
+    view.querySelector(".after-list")?.classList.remove("away");
+    $("#addProvider")?.focus(NO_SCROLL);
+  };
+  if (calm() || sheet.hidden || !providers.providers.length) return finish();
+  const anims = [];
+  if (backdrop && !backdrop.hidden) anims.push(backdrop.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 160, easing: "ease-out", fill: "forwards" }));
+  anims.push(sheet.animate([
+    { opacity: 1, transform: "translate(-50%, -50%) scale(1)" },
+    { opacity: 0, transform: "translate(-50%, -50%) scale(.96)" },
+  ], { duration: 160, easing: "ease-out", fill: "forwards" }));
+  let done = false, t = 0;
+  const once = () => { if (done) return; done = true; clearTimeout(t); finish(); };
+  t = setTimeout(once, 240);
+  Promise.all(anims.map((a) => a.finished)).then(once, once);
 }
+$("#addBackdrop").onclick = () => { if (providers.providers.length) closeAddSheet(); };
 $("#addSheet").addEventListener("click", (e) => {
   addReturnPick = e.target.closest("[data-pick]")?.dataset.pick || null;
 }, true);
-
-// unrollSheet grows a new sheet at a view's foot, scrolling the view by
-// the room it has made until its top is 12px under the view's; the reader
-// scrolling takes over
-function unrollSheet(view, sheet, e) {
-  const from = view.scrollTop, room = view.scrollHeight - view.clientHeight;
-  const to = Math.max(from, Math.min(from + sheet.getBoundingClientRect().top - view.getBoundingClientRect().top - 12, room));
-  const h = sheet.offsetHeight;
-  // how tall the sheet is when it reaches the view's foot, where the view
-  // can start to move: from there the view goes down as it grows
-  const x0 = Math.max(0, h - (room - from));
-  const go = scrollOnPurpose(e, ROW_OPEN.ms + 300); // opened by a click, not by code
-  if (!h || calm()) { if (go) view.scrollTop = to; return; }
-  const pad = getComputedStyle(sheet);
-  sheet.style.overflow = "hidden";
-  const grow = sheet.animate([
-    { height: "0px", paddingTop: "0px", paddingBottom: "0px" },
-    { height: h + "px", paddingTop: pad.paddingTop, paddingBottom: pad.paddingBottom },
-  ], { duration: ROW_OPEN.ms + 60, easing: `cubic-bezier(${ROW_OPEN.ease})` });
-  for (const c of sheet.children) {
-    c.animate([{ opacity: 0, transform: "translateY(-6px)" }, { opacity: 1, transform: "none" }],
-      { duration: 260, delay: 40, easing: "cubic-bezier(.23, 1, .32, 1)", fill: "backwards" });
-  }
-  // what the view is at once the sheet starts at no height: a page that
-  // was scrolled to its end is clamped shorter (WebKit), not moved by the reader
-  let set = view.scrollTop;
-  const follow = () => {
-    if (!go || Math.abs(view.scrollTop - set) > 2) return; // the reader took it
-    const done = grow.playState === "finished";
-    view.scrollTop = Math.round(from + (to - from) * (done ? 1 : Math.min(1, Math.max(0, sheet.offsetHeight - x0) / (h - x0))));
-    set = view.scrollTop; // as far as there was room for
-    if (!done) requestAnimationFrame(follow);
-  };
-  const end = () => { sheet.style.overflow = ""; };
-  grow.finished.then(() => { end(); follow(); }, end);
-  requestAnimationFrame(follow);
-}
+$("#addSheet").addEventListener("keydown", (e) => {
+  if (e.key !== "Tab" || !providers.providers.length) return;
+  const sheet = e.currentTarget;
+  const controls = [...sheet.querySelectorAll('button, input, select, textarea, a[href], [tabindex="0"]')]
+    .filter((el) => !el.disabled && el.getClientRects().length && !el.closest("[inert]"));
+  if (!controls.length) return;
+  const first = controls[0], last = controls.at(-1);
+  if (document.activeElement !== (e.shiftKey ? first : last) && sheet.contains(document.activeElement)) return;
+  e.preventDefault();
+  (e.shiftKey ? last : first).focus();
+});
 
 // unrollInView: the agents' scroll unrolls under the button clicked for it,
 // and in a view with no more room below (the panel at its tallest, the
@@ -16032,21 +16032,6 @@ function unrollInView(fold, button, e) {
     else grown.disconnect();
   };
   requestAnimationFrame(frame);
-}
-
-// rollUpSheet closes it the other way, quicker, and then does what closing
-// it does.
-function rollUpSheet(sheet, then) {
-  if (calm()) return then();
-  const pad = getComputedStyle(sheet);
-  sheet.style.overflow = "hidden";
-  const a = sheet.animate([
-    { height: sheet.offsetHeight + "px", paddingTop: pad.paddingTop, paddingBottom: pad.paddingBottom, opacity: 1 },
-    { height: "0px", paddingTop: "0px", paddingBottom: "0px", opacity: 0 },
-  ], { duration: ROLLUP.ms - 80, easing: `cubic-bezier(${ROLLUP.ease})`, fill: "forwards" });
-  // held shut until it is hidden, then let go, so it is never seen whole again
-  const done = () => { then(); a.cancel(); sheet.style.overflow = ""; };
-  a.finished.then(done, done);
 }
 
 // ---------- usage ----------
@@ -23085,7 +23070,6 @@ function navMorph(change) {
 }
 // each page's own tabs, listed in the sidebar (navSubs)
 var NAV_SUBS = {
-  usage: () => $("#usageTab"),
   library: () => $("#view-library .lib-tabs"),
   plugins: () => $("#view-plugins .lib-tabs"),
 };
@@ -23108,7 +23092,8 @@ function navPluginsPinned() {
   }
   const tabs = window.pmTabs?.() || [["builtin", t("Built-in")], ["discover", t("Discover")], ["installed", t("Installed")]];
   const state = window.pmSidebar?.() || { tab: "", installed: 0 };
-  const sig = [locale, pluginUpdates, state.tab, state.installed, ...tabs.map((x) => x.join("="))].join("|");
+  // the open page is in the key: leaving Plugins clears its tab's selection
+  const sig = [locale, pluginUpdates, view === "plugins", state.tab, state.installed, ...tabs.map((x) => x.join("="))].join("|");
   if (box && navPluginsPinAt === sig) return;
   const fresh = !box;
   if (fresh) {

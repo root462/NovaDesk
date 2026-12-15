@@ -730,11 +730,7 @@
     }
     if (e?.error && !e.off) meta.append(el("span", "pm-chip bad", t("Didn't load")));
     else if (e?.off) meta.append(el("span", "pm-chip", t("Off")));
-    if (l.replaces) {
-      const b = el("span", "pm-chip soft", t("Replaces built-in"));
-      b.title = t("novadesk's own sign-in to this subscription is deprecated: this plugin takes its place, and accounts signed in there move to it");
-      meta.append(b);
-    }
+    if (l.replaces) meta.append(el("span", "pm-chip soft", t("Replaces built-in")));
     c.append(top, sum, meta);
     c.onclick = () => detail(l);
     c.onkeydown = (ev) => { if (ev.target === c && (ev.key === "Enter" || ev.key === " ")) { ev.preventDefault(); detail(l); } };
@@ -2081,7 +2077,6 @@
     }
     // pluginlink.js's, for a package the market doesn't list
     main.append(l.note || "");
-    if (l.replaces) main.append(el("p", "pm-note", t("novadesk's own sign-in to this subscription is deprecated: this plugin takes its place, and accounts signed in there move to it.")));
     const readme = el("div", "pm-readme");
     const pageKey = l.package + "\n" + (document.documentElement.lang || "en");
     const had = pages.get(pageKey);

@@ -537,9 +537,9 @@ func pluginPageRoutes(mux *http.ServeMux, web bool) {
 		}
 		writeJSON(rw, settingsState())
 	})
-	// the sidebar's Plugins group folded under its heading, or open
-	// a sidebar group folded or opened under its heading (pluginfold.js):
-	// Work, Models, Insights, Extend or Plugins, the last kept as before
+	// kept for older clients: a sidebar group folded or opened under its
+	// heading (Work, Models, Insights, Extend or Plugins). The window no
+	// longer folds groups, but still stores the choice when asked
 	mux.HandleFunc("POST /api/nav/fold", func(rw http.ResponseWriter, r *http.Request) {
 		var in struct {
 			Group  string

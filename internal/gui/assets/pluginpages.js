@@ -13,8 +13,6 @@
 // a page broken, in a built-in one's place, opened by an action, shared.
 (() => {
   if (mode !== "window") return;
-  // the sidebar's headings made to fold their groups (pluginfold.js)
-  import("./pluginfold.js").catch(() => {});
   // how long a page has to say hello before it is taken as broken
   const HELLO_MS = 10e3;
   // how long a page the reader left keeps its frame: one left longer is
@@ -299,7 +297,6 @@
       head.setAttribute("data-t", "");
       nav.append(head);
     }
-    if (own.length) import("./pluginfold.js").then(() => window.pluginFold(head), () => {});
     let at = head;
     for (const e of list) {
       let p = pages.get(e.key);

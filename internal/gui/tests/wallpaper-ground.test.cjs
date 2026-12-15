@@ -120,54 +120,13 @@ async function open(browser, lang, width, wall, view) {
 for (const engine of (process.env.BROWSER ? [process.env.BROWSER] : ["chromium", "webkit"])) {
   const launch = () => (engine === "webkit" ? webkit.launch() : chromium.launch({ channel: "chromium" }));
 
-  test(`${engine}: the add bar and a plugin's page are the page's ground over a picture`, async (t) => {
+  test(`${engine}: a plugin's page is the page's ground over a picture`, async (t) => {
     const browser = await launch();
     t.after(() => browser.close());
     for (const lang of langs) {
       for (const width of [900, 420]) {
         for (const wall of [true, false]) {
           const where = `${lang} ${width}px ${wall ? "picture" : "no picture"}`;
-          {
-            const { ctx, page, errors } = await open(browser, lang, width, wall, "providers");
-            await page.locator("#providers .row").first().waitFor();
-            await page.waitForFunction(() => !document.querySelector("#view-providers").classList.contains("loading"));
-            await page.waitForTimeout(300);
-            if (wall) assert.ok((await page.evaluate(() => getComputedStyle(document.body).backgroundImage)).includes("/api/appearance/wallpaper"), `${where}: the picture is drawn`);
-            // points of the bar beside its button, at its middle and low
-            // in it, each with a row under it
-            const at = await page.evaluate(() => {
-              const v = document.querySelector("#view-providers"), b = v.querySelector("#addProvider").getBoundingClientRect();
-              const vr = v.getBoundingClientRect(), from = b.right + 16, to = vr.right - 24;
-              const pts = [];
-              for (let i = 0; i < 6; i++) for (const y of [b.top + b.height / 2, b.bottom + 2]) pts.push([Math.round(from + ((to - from) * i) / 5), Math.round(y)]);
-              return { pts, over: pts.every(([x, y]) => document.elementsFromPoint(x, y).some((e) => e.closest("#providers .row"))), room: to - from };
-            });
-            assert.ok(at.over && at.room > 60, `${where}: rows under the bar at ${JSON.stringify(at.pts)}`);
-            if (width === 900 && lang === "en") await shot(page, `${engine}-providers-${wall ? "picture" : "plain"}`);
-            const bar = await pixels(page, at.pts);
-            const ground = await bare(page, at.pts, "#view-providers *");
-            assert.ok(near(bar, ground), `${where}: the bar is the page's ground (${JSON.stringify(bar)} against ${JSON.stringify(ground)})`);
-            // over the picture the points are not all one colour: a ground
-            // drawn to the bar's own box would show
-            if (wall) assert.ok(new Set(ground.map(String)).size > 2, `${where}: the picture's cells under the bar: ${JSON.stringify(ground)}`);
-            // at the list's end nothing is under the bar, and it paints
-            // nothing: the label alone, never a band of its own (Antony
-            // Starr again after v0.1.5753: his window drew the fixed
-            // picture to the bar's own box)
-            const surface = () => page.evaluate(() => {
-              const e = document.querySelector("#view-providers .after-list"), s = getComputedStyle(e, "::before");
-              return { over: e.classList.contains("over"), image: s.backgroundImage, color: s.backgroundColor };
-            });
-            assert.equal((await surface()).over, true, `${where}: rows under the bar`);
-            // the reader's own wheel: novadesk puts back a scroll nobody asked for
-            const vr = await page.locator("#view-providers").boundingBox();
-            await page.mouse.move(vr.x + vr.width / 2, vr.y + vr.height / 3);
-            for (let i = 0; i < 6; i++) await page.mouse.wheel(0, 600);
-            await page.waitForFunction(() => !document.querySelector("#view-providers .after-list").classList.contains("over"));
-            assert.deepEqual(await surface(), { over: false, image: "none", color: "rgba(0, 0, 0, 0)" }, `${where}: the bar at the list's end is the label alone`);
-            assert.deepEqual(errors, [], where);
-            await ctx.close();
-          }
           {
             const { ctx, page, errors } = await open(browser, lang, width, wall);
             await page.waitForFunction(() => typeof show === "function" && document.querySelector("#nav button[data-plugin-page]"));

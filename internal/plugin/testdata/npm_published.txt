@@ -23,3 +23,8 @@
 @novadesk-community/opencode-zcode-auth
 @novadesk-community/opencode-zed-auth
 @novadesk-community/opencode-zen-free-auth
+@novadesk-community/opencode-copilot-auth
+@novadesk-community/opencode-marvis-auth
+@novadesk-community/page-fingerprint
+@novadesk-community/page-day-card
+@novadesk-community/opencode-raccoon-auth

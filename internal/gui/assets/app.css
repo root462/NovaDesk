@@ -609,20 +609,6 @@ body.side-nav #nav button.can-fold[aria-expanded="true"] > .nav-fold { transform
 body.side-nav #prefs.can-fold[aria-expanded="true"] > .nav-fold { transform: rotate(-90deg); }
 body.side-nav #nav button.has-dot.can-fold::after { right: 28px; }
 @media (prefers-reduced-motion: reduce) { .nav-fold { transition: none !important; } }
-/* each group folds under its heading (pluginfold.js): the heading's word is
-   a button, a chevron after it only while the group is folded, and the
-   group's pages are away, the open page's row kept. Work, Models, Insights
-   and Extend fold while the pages are in their home order (navorder.js
-   puts .nav-own on, the headings away, for the reader's own) */
-:root[data-nav-shut~="plugins"] body.side-nav #nav > button[data-grouped]:not(.on),
-:root[data-nav-shut~="work"] body.side-nav #nav:not(.nav-own) > :is(button[data-gl="work"], button[data-gl="work"] + button[data-plugin-page]):not(.on),
-:root[data-nav-shut~="models"] body.side-nav #nav:not(.nav-own) > :is(button[data-gl="models"], button[data-gl="models"] + button[data-plugin-page]):not(.on),
-:root[data-nav-shut~="insights"] body.side-nav #nav:not(.nav-own) > :is(button[data-gl="insights"], button[data-gl="insights"] + button[data-plugin-page]):not(.on) { display: none; }
-body.side-nav #nav .nav-gl-fold { display: flex; align-items: center; gap: 2px; width: fit-content; max-width: 100%; height: auto; padding: 0; margin: 0; border: 0; border-radius: 4px; background: none; font: inherit; letter-spacing: inherit; color: inherit; text-align: left; white-space: nowrap; transition: color .15s ease; }
-body.side-nav #nav .nav-gl-fold:active { transform: none; }
-@media (hover: hover) and (pointer: fine) { body.side-nav #nav .nav-gl-fold:hover { color: var(--fg-2); } }
-.nav-gl-chev { display: flex; flex: none; opacity: 0; visibility: hidden; transition: opacity .15s ease, visibility 0s .15s; }
-.nav-gl-fold[aria-expanded="false"] > .nav-gl-chev { opacity: 1; visibility: visible; transition: opacity .15s ease; }
 /* the open page's tabs, under it on a thin line */
 .nav-sub { position: relative; display: flex; flex-direction: column; gap: 1px; margin: 2px 0 6px 16px; padding-left: 8px; }
 .nav-sub.moving { overflow: hidden; }
@@ -753,7 +739,7 @@ body.side-nav .crumb { display: flex; align-items: baseline; gap: 7px; min-width
    away however far the page is scrolled */
 .crumb > .crumb-up { padding: 0; color: var(--muted); cursor: pointer; transition: color .15s ease; --wails-draggable: no-drag; }
 @media (hover: hover) and (pointer: fine) { .crumb > .crumb-up:hover { color: var(--fg); } }
-body.side-nav :is(#usageTab, #view-library .lib-tabs, #view-plugins .lib-tabs) { display: none !important; }
+body.side-nav :is(#view-library .lib-tabs, #view-plugins .lib-tabs) { display: none !important; }
 /* Settings keeps its own menu on its page even with the sidebar shown */
 body.side-nav #view-settings .set-tabs { display: flex; }
 /* the sidebar's button (app.js toggleSideNav), in the title bar where a Mac
@@ -3192,6 +3178,7 @@ body.window .ag-sk-icon { width: 22px; height: 22px; border-radius: 6px; }
    not a banner */
 .rt-mask { display: inline-flex; align-items: center; gap: 5px; }
 #view-providers .pv-head > .rt-mask { flex: none; }
+#view-providers .pv-head > #addProvider { flex: none; }
 .rt-mask svg { width: 13px; height: 13px; flex: none; }
 .rt-mask[aria-pressed="true"] { color: var(--fg-2); }
 #view-providers .pv-q { flex: 0 1 220px; min-width: 120px; }
@@ -3204,7 +3191,7 @@ body.window .ag-sk-icon { width: 22px; height: 22px; border-radius: 6px; }
 #view-providers .pv-sel input, #view-providers .pv-pickbox { margin: 0; flex: none; accent-color: var(--fg); }
 #view-providers .row.pv-pick { cursor: default; user-select: none; -webkit-user-select: none; }
 #view-providers .row.pv-pick.picked { background: var(--card-2); }
-#view-providers.pv-picking .after-list, #view-providers.pv-picking #addSheet, #view-providers.pv-picking #providerDiscovery { display: none; }
+#view-providers.pv-picking .after-list, #view-providers.pv-picking #addSheet, #view-providers.pv-picking #providerDiscovery, #view-providers.pv-picking #addProvider { display: none; }
 /* a confirmation's list of what it removes, by name */
 .action-confirm .confirm-names { margin: 12px 0 0; padding: 8px 12px; max-height: 168px; overflow-y: auto; list-style: none; border-radius: 8px; background: var(--card-2); color: var(--fg); font-size: 12.5px; line-height: 1.7; white-space: normal; }
 .action-confirm .confirm-names li { overflow: var(--line-clip, hidden); min-width: 0; text-overflow: ellipsis; white-space: nowrap; }
@@ -4162,9 +4149,12 @@ body.window .ag-sk-icon { width: 22px; height: 22px; border-radius: 6px; }
    it .over): at the list's end the bar is the label alone, with or without
    a picture, never a band of its own (Antony Starr on Discord) */
 #view-providers .after-list.over::before { background: var(--ground); }
-/* stepping aside it fades, then goes; back, it is there at once, so the
-   focus can go to it as the sheet closes */
-#view-providers .after-list.away { opacity: 0; visibility: hidden; transition: opacity .18s ease, visibility 0s .18s; }
+/* stepping aside it is gone, leaving no empty row over the sheet; the
+   focus goes back to it as the sheet closes */
+#view-providers .after-list.away { display: none; opacity: 0; visibility: hidden; }
+/* with the add button in the page's head, the bar is only there for the
+   local-configuration hint: empty or hidden, it leaves no row behind */
+#view-providers .after-list:not(:has(> :not([hidden]))) { display: none; }
 #movable { margin: 0 0 10px; }
 /* a built-in subscription a community plugin can run: an outlined amber
    word, apart from the filled "sponsored" */
@@ -4341,6 +4331,42 @@ body:not(.side-nav) #addSheet > .row-head::before {
 }
 body:not(.side-nav) #addSheet > .row-head.stuck::before { opacity: 1; box-shadow: 0 1px 0 var(--line-2); }
 @supports not (color: color-mix(in srgb, red 50%, blue)) { body:not(.side-nav) #addSheet > .row-head::before { background: var(--bg); } }
+/* the add sheet is inline while there is no provider yet, and a popup once
+   the page has one; its head is kept at the popup's top */
+.sheet-backdrop {
+  position: fixed; inset: 0; z-index: 18;
+  background: rgba(0, 0, 0, .28);
+  -webkit-backdrop-filter: blur(8px) saturate(1.1); backdrop-filter: blur(8px) saturate(1.1);
+  animation: fade-in .18s ease-out;
+}
+.win body:not(.web) .sheet-backdrop { -webkit-backdrop-filter: none; backdrop-filter: none; }
+#view-providers.pv-picking #addBackdrop, #view-providers.pv-empty #addBackdrop { display: none; }
+#view-providers.pv-has #addSheet:not([hidden]) {
+  position: fixed; z-index: 19; top: 50%; left: 50%; transform: translate(-50%, -50%);
+  width: min(960px, calc(100vw - 48px));
+  max-height: min(84vh, 780px);
+  margin: 0; padding: 0;
+  overflow-y: auto; overscroll-behavior: contain;
+  border-radius: 14px; background: var(--card); color: var(--fg);
+  box-shadow: 0 0 0 1px var(--line), 0 24px 60px rgba(0, 0, 0, .32), 0 2px 8px rgba(0, 0, 0, .12);
+  animation: fade-in .18s ease-out;
+}
+#view-providers.pv-has #addSheet > .row-head {
+  position: sticky; top: 0; z-index: 4;
+  min-height: 52px; height: auto; margin: 0;
+  padding: 12px 18px 10px;
+  background: var(--card);
+  border-radius: 14px 14px 0 0;
+  border-bottom: 1px solid var(--line-2);
+}
+#view-providers.pv-has #addSheet > .row-head::before { display: none; }
+#view-providers.pv-has #addSheet > .tiles { padding: 0 18px 18px; }
+#view-providers.pv-has #addSheet .tiles > .kind:first-child { padding-top: 14px; }
+@media (max-width: 760px) {
+  #view-providers.pv-has #addSheet:not([hidden]) { width: calc(100vw - 20px); max-height: calc(100vh - 32px); }
+  #view-providers.pv-has #addSheet > .row-head { padding: 10px 12px 9px; }
+  #view-providers.pv-has #addSheet > .tiles { padding: 0 12px 14px; }
+}
 /* the provider editor, in a dialog */
 /* the label column is as wide as its longest label, so that label starts
    at the padding and the fields end the same way on the right (the

@@ -4,8 +4,7 @@
 // said they would fold again; only another page, the gateway, put them
 // away. The row whose list shows has a disclosure chevron, and the row
 // clicked again folds the list and unfolds it, the page staying open.
-// The same holds for every page with a list (Usage here), and a list
-// folded stays folded when its page is opened again.
+// A list folded stays folded when its page is opened again.
 const assert = require("node:assert/strict");
 const fs = require("node:fs/promises");
 const path = require("node:path");
@@ -100,22 +99,6 @@ for (const engine of (process.env.BROWSER ? [process.env.BROWSER] : ["chromium",
       assert.ok(await chev.isVisible());
       await chev.click();
       await open(page).first().waitFor();
-
-      // the same for a page in the list above: Usage's row folds its tabs
-      const usage = page.locator('#nav button[data-view="usage"]');
-      await usage.click();
-      await page.waitForFunction(() => document.querySelector('#side .nav-sub:not(.leaving)')?.dataset.view === "usage");
-      assert.ok(await usage.locator(".nav-fold").isVisible(), "Usage's row shows the chevron");
-      assert.equal(await prefs.locator(".nav-fold").isVisible().catch(() => false), false, "Settings' went with its list");
-      await usage.click();
-      await folded(page);
-      assert.ok(await usage.evaluate((b) => b.classList.contains("on")), "Usage is still open");
-      assert.equal(await usage.getAttribute("aria-expanded"), "false");
-      // from the keyboard too
-      await usage.focus();
-      await page.keyboard.press("Enter");
-      await page.waitForFunction(() => document.querySelector('#side .nav-sub:not(.leaving)')?.dataset.view === "usage");
-      assert.equal(await usage.getAttribute("aria-expanded"), "true");
 
       assert.deepEqual(errors, []);
       await context.close();

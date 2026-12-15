@@ -94,19 +94,6 @@ for (const engine of (process.env.BROWSER ? [process.env.BROWSER] : ["chromium",
           if (width === 1300 || width === 900) assert.equal(h.text, long, "the whole hint in its row");
           assert(h.need <= h.room + 0.5, `the hint fits: ${h.need} > ${h.room} (${h.text})`);
 
-          // floated in the title bar: whichever hint it gives, whole
-          for (let i = 0; i < 40; i++) {
-            const top = await page.evaluate(() => document.querySelector("#addSheet").getBoundingClientRect().top + 60 - document.getElementById("view-providers").getBoundingClientRect().top);
-            if (top < 0) break;
-            await wheel(page, 120);
-            await page.waitForTimeout(30);
-          }
-          await page.waitForTimeout(250);
-          h = await hint(page);
-          assert([long, short].includes(h.text), h.text);
-          assert(h.need <= h.room + 0.5, `the hint fits ${h.afloat ? "in the bar" : "in the held head"}: ${h.need} > ${h.room} (${h.text})`);
-          if (width >= 1300) assert.equal(h.text, long, "the whole hint where the bar has room");
-
           // squeezed: the window made narrow under it, the hint goes short
           // rather than cut, and comes back with the room
           await page.setViewportSize({ width: Math.max(320, width - 300), height: 700 });

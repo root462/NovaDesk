@@ -77,12 +77,12 @@ for (const engine of (process.env.BROWSER ? [process.env.BROWSER] : ["chromium",
         const box = page.locator("#addSheet .signing");
         await box.locator(".callback-form input").waitFor();
         const at = await page.evaluate(() => {
-          const v = document.querySelector("#view-providers"), b = document.querySelector("#addSheet .signing");
-          const r = b.getBoundingClientRect(), w = v.getBoundingClientRect();
-          return { top: v.scrollTop, height: v.scrollHeight, client: v.clientHeight, inSight: r.top >= w.top && r.top < w.bottom };
+          const s = document.querySelector("#addSheet"), b = s.querySelector(".signing");
+          const r = b.getBoundingClientRect(), w = s.getBoundingClientRect();
+          return { top: s.scrollTop, height: s.scrollHeight, client: s.clientHeight, inSight: r.top >= w.top && r.top < w.bottom };
         });
         assert(at.height > 1.5 * at.client, `the sheet is taller than the window (${at.height} over ${at.client})`);
-        assert(at.top > 0, "the page went down to the sign-in");
+        assert(at.top > 0, "the popup scrolled down to the sign-in");
         assert(at.inSight, "the sign-in is in sight");
         assert.match(await box.innerText(), /Last One/);
         assert.deepEqual(errors, []);

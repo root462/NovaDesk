@@ -97,7 +97,7 @@ for (const engine of (process.env.BROWSER ? [process.env.BROWSER] : ["chromium",
     assert.ok(nav.y >= actions.y + actions.height - 1 && nav.y >= brand.y + brand.height - 1, "the tabs are under the novadesk and the icons");
     assert.ok(Math.abs(nav.y + nav.height - vh) <= 1, `the tabs are at the window's foot: ${nav.y + nav.height} of ${vh}`);
     assert.ok(nav.width >= top.width - 1, `the tabs take the window's width: ${nav.width} of ${top.width}`);
-    // a page's tab: a heading's fold is a button too, unseen here (pluginfold.js)
+    // a page's tab: its mark is shown and it is tall enough to tap
     const tab = await page.locator("#nav > button[data-view]").first().evaluate((b) => [parseFloat(getComputedStyle(b).fontSize), b.getBoundingClientRect().height, getComputedStyle(b.querySelector(".nav-ic")).display]);
     assert.ok(tab[0] >= 10 && tab[1] >= 44 && tab[2] !== "none", `a tab is readable and tappable, with its mark: ${tab}`);
     const on = await box(page, "#nav > button.on:not(.tb-over)"); // a page under More hides its own tab

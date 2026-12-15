@@ -17,8 +17,7 @@ window.navHome = [...nav.querySelectorAll(":scope > .nav-gl:not([data-plugin-pag
 
 // the built-in pages put in that order, the phone's tab bar's too
 // (phonetabs.js reads #nav); a group's name goes while the order is the
-// reader's own, and comes back with the home order, folding as before
-// (pluginfold.js; its folds wait while the order is the reader's own)
+// reader's own, and comes back with the home order
 window.navArrange = function () {
   const home = navHome, vs = home.flatMap((e) => e.dataset.view || []), o = navOrder(vs), own = o.join() !== vs.join();
   let prev = null;
@@ -33,5 +32,5 @@ window.navArrange = function () {
     if (repl) { if (e.nextElementSibling !== repl) e.after(repl); prev = repl; }
   }
   nav.classList.toggle("nav-own", own);
-  for (const e of home) if (!e.dataset.view) own ? e.remove() : e.dataset.en && ((e.querySelector("[data-en]") || e).textContent = t(e.dataset.en), window.pluginFold?.(e));
+  for (const e of home) if (!e.dataset.view) own ? e.remove() : e.dataset.en && ((e.querySelector("[data-en]") || e).textContent = t(e.dataset.en));
 };
