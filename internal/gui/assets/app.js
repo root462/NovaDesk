@@ -23091,6 +23091,77 @@ var NAV_SUBS = {
 var NAV_SUB_IC;
 function navSubItems(v) { return [...(NAV_SUBS[v]?.()?.querySelectorAll(":scope > button") || [])].filter((b) => !b.hidden); }
 var navSubsAt = "";
+// The Plugins page's own tabs live permanently in the sidebar as 内置 /
+// 发现 / 已安装 under the 插件 heading, flat and never folded.
+var navPluginsPinAt = "";
+function navPluginsPinned() {
+  if (mode !== "window") return;
+  const nav = $("#nav"), side = sideNav();
+  const at = nav.querySelector(':scope > button[data-view="plugins"]');
+  let box = nav.querySelector(":scope > .nav-sub-pinned");
+  if (!side || !at || at.hidden) {
+    if (box) box.remove();
+    navPluginsPinAt = "";
+    return;
+  }
+  const tabs = window.pmTabs?.() || [["builtin", t("Built-in")], ["discover", t("Discover")], ["installed", t("Installed")]];
+  const state = window.pmSidebar?.() || { tab: "", installed: 0 };
+  const sig = [locale, pluginUpdates, state.tab, state.installed, ...tabs.map((x) => x.join("="))].join("|");
+  if (box && navPluginsPinAt === sig) return;
+  const fresh = !box;
+  if (fresh) {
+    box = el("div", "nav-sub nav-sub-pinned");
+    box.setAttribute("role", "tablist");
+    box.dataset.view = "plugins";
+    box.setAttribute("aria-label", t("Plugins"));
+    box.append(el("i", "nav-hl"));
+    box.onkeydown = (e) => {
+      const all = [...box.querySelectorAll(".nav-s")], i = all.indexOf(document.activeElement);
+      const to = { ArrowDown: i + 1, ArrowUp: i - 1, Home: 0, End: all.length - 1 }[e.key];
+      if (i < 0 || to === undefined) return;
+      e.preventDefault();
+      all[(to + all.length) % all.length].focus();
+    };
+    at.after(box);
+  }
+  navPluginsPinAt = sig;
+  if (!NAV_SUB_IC) import("./navicons.js").then(() => { navPluginsPinAt = ""; navSubs(); }, () => {});
+  const focusedTab = box.contains(document.activeElement) && document.activeElement.dataset.of;
+  for (const s of box.querySelectorAll(".nav-s")) s.remove();
+  tabs.forEach(([id, name]) => {
+    const s = el("button", "nav-s");
+    s.type = "button";
+    s.setAttribute("role", "tab");
+    s.dataset.of = "pm-" + id;
+    const cur = view === "plugins" && state.tab === id;
+    s.classList.toggle("cur", cur);
+    s.setAttribute("aria-selected", String(cur));
+    s.tabIndex = cur ? 0 : -1;
+    s.append(window.navSubIc ? window.navSubIc("plugins", { dataset: { seg: id } }) : el("i", "nav-s-ic"), el("span", "", name));
+    if (id === "installed" && pluginUpdates) {
+      const up = el("em", "up", t(pluginUpdates === 1 ? "1 update" : "{n} updates", { n: pluginUpdates }));
+      s.title = t("Newer versions of your plugins are out: update them under Installed");
+      s.append(up);
+    } else if (id === "installed" && state.installed) {
+      s.append(el("em", "", String(state.installed)));
+    }
+    window.navSubNew?.(null, s);
+    s.onpointerdown = (e) => { if (e.button === 0) navSubGlide(box, s); };
+    s.onpointercancel = () => navSubGlide(box, box.querySelector(".nav-s.cur"));
+    s.onpointerleave = (e) => { if (e.buttons & 1) navSubGlide(box, box.querySelector(".nav-s.cur")); };
+    s.onclick = (e) => {
+      navSubGlide(box, s);
+      for (const o of box.querySelectorAll(".nav-s")) o.classList.toggle("cur", o === s);
+      window.pluginTabPick?.(id);
+      if (view !== "plugins") show("plugins");
+      else if (scrollOnPurpose(e)) $("#view-plugins").scrollTop = 0;
+    };
+    box.append(s);
+    if (focusedTab && focusedTab === s.dataset.of) s.focus(NO_SCROLL);
+  });
+  navSubMark(box, !fresh);
+  if (fresh && !navSubs.quiet) navSubEnter(box);
+}
 function navSubs() {
   if (mode !== "window") return;
   const nav = $("#nav");
@@ -23100,16 +23171,17 @@ function navSubs() {
     for (let n = gl.nextElementSibling; n && !n.matches(".nav-gl"); n = n.nextElementSibling) if (n.dataset.view && !n.hidden && !n.dataset.replaced) any = true;
     gl.hidden = !any;
   }
+  navPluginsPinned();
   const side = sideNav();
   const items = side ? navSubItems(view) : [];
   const at = view === "settings" ? $("#prefs") : nav.querySelector(`button[data-view="${view}"]`);
   // the open page's row folds its list (navicons.js navFold), and says so
-  const folds = side && at && items.length > 1, shut = folds && navList("Folded").includes(view);
+  const folds = side && at && items.length > 1 && view !== "plugins", shut = folds && navList("Folded").includes(view);
   const sig = [side, view, locale, pluginUpdates, shut, ...items.map((b) => b.textContent.trim() + (b.classList.contains("on") ? "*" : ""))].join("|");
   if (sig === navSubsAt) return;
   navSubsAt = sig;
   window.navFoldRows?.(at, folds, shut);
-  let box = document.querySelector(".nav-sub:not(.leaving)");
+  let box = document.querySelector(".nav-sub:not(.leaving):not(.nav-sub-pinned)");
   const want = folds && !shut;
   const above = at?.id === "prefs";
   if (box && (!want || box.dataset.view !== view || (above ? box.nextElementSibling : box.previousElementSibling) !== at)) { navSubLeave(box); box = null; }
@@ -23200,7 +23272,7 @@ function navSubGlide(box, row) {
 // spring; a press that changes its mind turns it with the speed it has
 var NAV_SPRING = { response: 0.42, damping: 0.84 }; // seconds, fraction: SwiftUI's terms
 var navTop = { row: null, y: 0, h: 0, vy: 0, vh: 0, at: 0, raf: 0, seen: false };
-const navTopOn = () => $("#nav")?.querySelector("button[data-view].on") || null;
+const navTopOn = () => [...($("#nav")?.querySelectorAll("button[data-view].on") || [])].find((b) => b.getClientRects().length) || null;
 function navTopHl() {
   const nav = $("#nav");
   let hl = nav.querySelector(":scope > .nav-top-hl");

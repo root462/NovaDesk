@@ -322,6 +322,15 @@
   // the sidebar's dot, followed: Plugins opens on Installed, where the
   // plugins with an update are named at the top
   window.pluginTabTo = (id) => { tab = id; };
+  // the sidebar lists these tabs directly (app.js navPluginsPinned)
+  window.pmSidebar = () => ({ tab, installed: mine?.plugins?.length || 0 });
+  window.pluginTabPick = (id) => {
+    if (!["builtin", "discover", "installed"].includes(id)) return;
+    tab = id;
+    try { localStorage.setItem("novadesk.pluginTab", id); } catch {}
+    if (view === "plugins") { searchShown(); draw(); }
+    window.navSubs?.();
+  };
   // opened from another page (app.js show): on Installed when an update
   // waits, and the opening counted for its partners (provider.CountPage)
   window.pmOpen = (up) => { if (up) tab = "installed"; api("page", { page: "plugins" }).catch(() => {}); };
@@ -1153,6 +1162,7 @@
     shelfKept = false;
     drawBody();
     if (!shelfKept) page.scrollTop = scroll;
+    window.navSubs?.();
     vg?.now();
   }
 
@@ -2133,6 +2143,7 @@
     }
   }
 
+  window.navSubs?.();
   // opened on the Plugins tab (?view=plugins): app.js showed it before
   // this file was here to load it
   if (view === "plugins") load();

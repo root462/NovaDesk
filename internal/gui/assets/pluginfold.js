@@ -78,5 +78,5 @@
     }
     b.setAttribute("aria-expanded", String(!want(g)));
   };
-  for (const h of nav.querySelectorAll(":scope > .nav-gl[data-gl]")) window.pluginFold(h);
+  for (const h of nav.querySelectorAll(':scope > .nav-gl[data-gl]:not([data-gl="extend"])')) window.pluginFold(h);
 }

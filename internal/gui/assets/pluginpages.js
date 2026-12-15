@@ -293,9 +293,9 @@
     const own = list.filter((e) => !e.replaces);
     if (!own.length) head?.remove();
     if (!head && own.length) {
-      head = el("span", "nav-gl", t("Plugins"));
+      head = el("span", "nav-gl", t("Plugin pages"));
       head.dataset.pluginPages = "";
-      head.dataset.en = "Plugins";
+      head.dataset.en = "Plugin pages";
       head.setAttribute("data-t", "");
       nav.append(head);
     }
