@@ -20268,21 +20268,6 @@ function renderSettings() {
   const site = el("button", "text", t("Open"));
   site.onclick = () => api("open", { url: "https://novadesk.careke.cn" }).catch(() => {});
   row(t("Website"), t("downloads, docs and what's new"), "novadesk.careke.cn", site);
-  const lic = el("button", "text", t("View"));
-  lic.onclick = showNotices;
-  row(t("Open-source licenses"), t("the notices of the code and data novadesk is built with"), "", lic);
-  const join = el("button", "discord");
-  join.innerHTML = DISCORD_SVG;
-  join.append(el("span", "", t("Join Discord")));
-  join.title = "discord.gg/vGSnD3ZKQF";
-  join.onclick = () => api("open", { url: "https://discord.gg/vGSnD3ZKQF" }).catch(() => {});
-  // issues and the code are on GitHub, for those who'd rather not use Discord
-  const repo = el("button", "github");
-  repo.innerHTML = GITHUB_SVG;
-  repo.append(el("span", "", "GitHub"));
-  repo.title = "github.com/root462/NovaDesk";
-  repo.onclick = () => api("open", { url: "https://github.com/root462/NovaDesk" }).catch(() => {});
-  row(t("Community"), t("questions, ideas and feedback, on Discord or GitHub"), "", join, repo);
   // the facts that help a fix, copied (never put in the link), then the
   // feedback post on X, to reply to there (River_WLan on X)
   const report = el("button", "text", t("Open"));
