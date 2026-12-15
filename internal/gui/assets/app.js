@@ -23311,8 +23311,6 @@ function renderCrumb(items) {
   let up = -1, to;
   if (view === "settings") {
     parts.push($("#prefs .side-l").textContent);
-    const tab = $("#setTabs button.on");
-    if (tab) parts.push(tab.textContent.trim());
   } else {
     const b = $(`#nav button[data-view="${tabOf(view)}"]`);
     let gl = b?.previousElementSibling;

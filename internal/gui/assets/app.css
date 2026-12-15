@@ -707,14 +707,14 @@ body.side-nav :is(#nav button[data-view], #prefs, .side-gw):active:not(.on) { ba
    the tools still drags the window. A page moving in only fades: a moving
    ancestor would carry the pinned tools off the bar while it moves */
 body.side-nav .view { animation-name: fade-in; }
-body.side-nav :is(#view-library .lib-head, #view-plugins .pm-head, #view-settings .set-head) {
+body.side-nav :is(#view-library .lib-head, #view-plugins .pm-head) {
   position: fixed; z-index: 11; top: 0; left: var(--tools-l, 50%); right: var(--tools-r, 64px);
   height: var(--top-h, 46px); min-height: 0; margin: 0; padding: 0;
   display: flex; flex-wrap: nowrap; align-items: center; justify-content: flex-end; gap: 10px;
   pointer-events: none; --wails-draggable: drag;
 }
-body.side-nav.mac :is(#view-library .lib-head, #view-plugins .pm-head, #view-settings .set-head) { padding-top: calc(2px / var(--zoom, 1)); }
-body.side-nav :is(#view-library .lib-head, #view-plugins .pm-head, #view-settings .set-head) > * { pointer-events: auto; --wails-draggable: no-drag; min-width: 0; }
+body.side-nav.mac :is(#view-library .lib-head, #view-plugins .pm-head) { padding-top: calc(2px / var(--zoom, 1)); }
+body.side-nav :is(#view-library .lib-head, #view-plugins .pm-head) > * { pointer-events: auto; --wails-draggable: no-drag; min-width: 0; }
 body.side-nav :is(#view-library .lib-head, #view-plugins .pm-head)::before { display: none; }
 body.side-nav :is(#view-library .lib-headacts) { flex-wrap: nowrap; }
 /* a narrow window (#2625): the buttons keep their size and the fields
@@ -4977,7 +4977,10 @@ body:is(.mac, .web) .msheet { --msheet-pad: 24px; }
 /* Settings' search: the box at the end of the tabs, on a line of its own
    when they fill it; while it holds words, each part's rows that say them
    under the part's name, and the tabs set aside */
-#view-settings .set-head { flex-wrap: wrap; gap: 6px; }
+#view-settings .set-head { flex-wrap: wrap; gap: 8px; align-items: center; margin: 4px 0 10px; }
+#view-settings .set-tabs { display: inline-flex; flex-wrap: wrap; gap: 2px; padding: 3px; margin-left: 0; border-radius: 10px; background: var(--pill, color-mix(in srgb, var(--fg) 6%, transparent)); }
+#view-settings .set-tabs button { height: 26px; padding: 0 11px; border-radius: 7px; font-size: 12px; font-weight: calc(500 + var(--ui-shift, 0)); letter-spacing: 0; text-transform: none; }
+#view-settings .set-tabs button.on { background: var(--card); color: var(--fg); box-shadow: var(--seg-edge, 0 1px 2px rgba(0, 0, 0, .08)); }
 /* with the tabs across the top (the sidebar has them in the title bar) the
    parts' tabs and the search stay at the top of the page while a long part
    (About) scrolls under them, on the frosted strip the Library's and the
@@ -4988,22 +4991,22 @@ body:is(.mac, .web) .msheet { --msheet-pad: 24px; }
    foot, rounded by their 7px plus those 6px; at the page's top it is not
    drawn, nothing moved. The
    window's view is padded 2px at the top: the head stops over it */
-body:not(.side-nav) #view-settings .set-head { position: sticky; top: 0; z-index: 5; }
+#view-settings .set-head { position: sticky; top: 0; z-index: 5; }
 body.window:not(.side-nav) #view-settings .set-head { top: -2px; }
 /* a control reached with Tab, or brought into view, stops under the held
    head and its strip, not behind them (#8669): the room is the head's
    height (--head-h, app.js headRoom), the strip's 6px under it and 6px
    more */
-body:not(.side-nav) #view-settings { scroll-padding-top: calc(var(--head-h, 26px) + 12px); }
-body:not(.side-nav) #view-settings .set-head::before {
+#view-settings { scroll-padding-top: calc(var(--head-h, 26px) + 12px); }
+#view-settings .set-head::before {
   content: ""; position: absolute; z-index: -1; pointer-events: none;
   top: -6px; bottom: -6px; left: -13px; right: -6px; border-radius: 0 0 13px 13px;
   background: var(--frost, color-mix(in srgb, var(--bg) 92%, transparent));
   -webkit-backdrop-filter: saturate(1.6) blur(16px); backdrop-filter: saturate(1.6) blur(16px);
   box-shadow: 0 1px 0 transparent; opacity: 0; transition: opacity .18s var(--ease-out), box-shadow .18s var(--ease);
 }
-body:not(.side-nav) #view-settings .set-head.stuck::before { opacity: 1; box-shadow: 0 1px 0 var(--line-2); }
-@supports not (color: color-mix(in srgb, red 50%, blue)) { body:not(.side-nav) #view-settings .set-head::before { background: var(--bg); } }
+#view-settings .set-head.stuck::before { opacity: 1; box-shadow: 0 1px 0 var(--line-2); }
+@supports not (color: color-mix(in srgb, red 50%, blue)) { #view-settings .set-head::before { background: var(--bg); } }
 .set-q { flex: 0 1 180px; margin-left: auto; min-width: 120px; }
 .set-searching .set-tabs { display: none; }
 .set-searching .set-q { flex: 1 1 100%; width: 100%; margin-left: 0; }
@@ -6608,7 +6611,7 @@ body .row.agent .ag-prefs .row.pref .who { display: block; }
    (lagging scroll, Lsheng2012 on X, KDE). Each of these grounds is 92% opaque
    or a dim, so the blur is barely seen; the Linux app draws without it. */
 body.linux .modal, body.linux .pop, body.linux.panel .profiles.open,
-body.linux:not(.side-nav) #view-settings .set-head::before,
+body.linux #view-settings .set-head::before,
 body.linux .action-confirm::backdrop { -webkit-backdrop-filter: none; backdrop-filter: none; }
 /* what syncs (#6428): the keys' tick under Providers; a preview's items */
 .editor.sync-form .sync-sub-tick { padding-left: 22px; }
