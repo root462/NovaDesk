@@ -7,9 +7,88 @@ import (
 	"path/filepath"
 	"runtime"
 	"strings"
+	"sync"
 
+	"github.com/root462/NovaDesk/internal/appdir"
 	"github.com/root462/NovaDesk/internal/settings"
 )
+
+// DefaultDir is the plugins folder used when Settings.PluginDir is empty:
+// plugins/ beside the installation on Windows, else plugins/ in novadesk's
+// data folder.
+func DefaultDir() string { return appdir.PluginsDir() }
+
+var defaultDirMu sync.Mutex
+
+// defaultDir is DefaultDir, moving plugins from the old default folder
+// (plugins/ in novadesk's data folder, where versions before the
+// installation-folder default kept them) to the new one once. If the move
+// fails, the old folder stays in use.
+func defaultDir() string {
+	def := DefaultDir()
+	old := filepath.Join(settings.Dir(), "plugins")
+	if sameDir(old, def) {
+		return def
+	}
+	return carryPlugins(def, old)
+}
+
+// carryPlugins moves the plugins folder from old to def when def is empty
+// and old holds entries; it returns the folder to use.
+func carryPlugins(def, old string) string {
+	if hasEntries(def) || !hasEntries(old) {
+		return def
+	}
+	defaultDirMu.Lock()
+	defer defaultDirMu.Unlock()
+	if hasEntries(def) || !hasEntries(old) {
+		return def
+	}
+	parent := filepath.Dir(def)
+	if err := os.MkdirAll(parent, 0o755); err != nil {
+		return old
+	}
+	stage, err := os.MkdirTemp(parent, ".plugins-migrating-")
+	if err != nil {
+		return old
+	}
+	defer os.RemoveAll(stage)
+	if fi, err := os.Stat(old); err == nil {
+		_ = os.Chmod(stage, fi.Mode().Perm())
+	}
+	if err := copyTree(old, stage); err != nil {
+		return old
+	}
+	if fi, err := os.Stat(def); err == nil {
+		if !fi.IsDir() {
+			_ = os.Remove(def)
+		} else if ents, err := os.ReadDir(def); err != nil || len(ents) > 0 {
+			return def
+		} else if err := os.Remove(def); err != nil {
+			return old
+		}
+	} else if !os.IsNotExist(err) {
+		return old
+	}
+	if err := os.Rename(stage, def); err != nil {
+		return old
+	}
+	_ = os.RemoveAll(old)
+	return def
+}
+
+func sameDir(a, b string) bool {
+	a, b = filepath.Clean(a), filepath.Clean(b)
+	if runtime.GOOS == "windows" {
+		return strings.EqualFold(a, b)
+	}
+	return a == b
+}
+
+func hasEntries(dir string) bool {
+	ents, err := os.ReadDir(dir)
+	return err == nil && len(ents) > 0
+}
 
 // configuredDir is Settings.PluginDir, expanded and cleaned, or "" when the
 // default folder is used.

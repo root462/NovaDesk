@@ -671,3 +671,42 @@ path and Claude's alias normalised) and checks HOME and novadesk's config dir
 are unchanged; `TestGenerateKeyFromVariable`, `TestGenerateModels`,
 `TestGenerateRefuses`, `TestGenerateJSON`, `TestAgentConfigGuards` and
 `TestAgentConfigCommand`.
+
+## Cursor takeover
+
+Cursor's `cursor` row also connects the Cursor client through a local
+takeover (`internal/cursorproxy`, `internal/cursor`, and
+`Agent.Takeover` in `internal/agent/cursor_takeover.go`). It does not edit
+`~/.cursor/cli-config.json` for this: instead it makes a local CA under
+`settings.Dir()/cursor-ca` (`ca.crt`, `ca.key` 0600), starts a loopback-only
+HTTP proxy on a random persisted port, and points Cursor's User `settings.json`
+at it (`http.proxy`, `http.proxyKerberosServicePrincipal`, `http.proxySupport`,
+`cursor.general.disableHttp2`, `http.experimental.systemCertificatesV2`,
+removing `http.noProxy`). Those edits go through `internal/edit`, preserving
+comments, and the previous values are stashed in
+`settings.Dir()/cursor-takeover/settings-stash.json`. The local account rows in
+`User/globalStorage/state.vscdb` are injected only when Cursor has no account
+of its own, with the previous values stashed in `account-stash.json`; both are
+restored on `Disconnect`, and on quit while serving the process suspends the
+takeover and re-enables it on the next start (`KeepCursorTakeover`). The CA is
+trusted through the OS (`certutil -user -addstore Root` on Windows, `security
+add-trusted-cert` on macOS; Linux names the command) and never silently
+elevated. The proxy intercepts only `*.cursor.sh` CONNECT hosts; other hosts
+are tunneled untouched and unlogged.
+
+Local Cursor paths (`internal/cursorproxy/local.go`) are answered in
+`internal/cursor`: model catalog (`AvailableModels`, `GetUsableModels`,
+`GetDefaultModel*`) is generated from `provider.ShownFor("cursor")`, with a
+stable SHA-256 model id per NovaDesk entry (`ModelHash`); server config,
+account stubs, presence, compatibility and analytics stubs match the reference
+protocol. `RunSSE` streams Connect-framed `agent.v1.AgentServerMessage`s and
+`BidiAppend` decodes ordered `agent.v1.AgentClientMessage`s: a `RunRequest`
+becomes a streaming `/agent/cursor/v1/chat/completions` call to NovaDesk's own
+gateway with `gateway.TokenFor("cursor")` and the catalog model id, with
+content/thinking deltas and core Cursor tool calls (Shell, Read, Write, Grep,
+Glob, Delete, TodoWrite, UpdateCurrentStep) executed by the Cursor client over
+`ExecServerMessage`/`ExecClientMessage`; tool results return to the model and
+the turn ends with `TurnEnded`. Requests using an official Cursor sign-in
+are forwarded upstream unchanged. The catalog, proxy, CA and settings paths
+have unit tests in `internal/cursorproxy`, `internal/cursorproto` and
+`internal/cursor`; the GUI no longer lists Cursor under `NATIVE_ONLY`.

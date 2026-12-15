@@ -8,10 +8,8 @@ import (
 	"github.com/root462/NovaDesk/internal/agent"
 )
 
-// The Agents page calls cursor-agent Cursor CLI (@G_Z_Y on X), but the
-// MCP servers and skills the Library gives it go to ~/.cursor, which the
-// Cursor editor reads too: the Library's row is Cursor, and the agent
-// itself is still Cursor CLI everywhere else.
+// The row and the Library's row are both Cursor: the editor and Cursor CLI
+// share ~/.cursor, where the Library puts MCP servers and skills.
 func TestCursorLibraryRowIsCursor(t *testing.T) {
 	sandbox(t)
 	c := targetByID("cursor")
@@ -25,8 +23,8 @@ func TestCursorLibraryRowIsCursor(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if a.Name != "Cursor CLI" {
-		t.Errorf("the agent is %q after the Library named its row, want Cursor CLI", a.Name)
+	if a.Name != "Cursor" {
+		t.Errorf("the agent is %q after the Library named its row, want Cursor", a.Name)
 	}
 	v, err := Read(nil)
 	if err != nil {

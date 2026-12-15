@@ -1338,9 +1338,9 @@ async function connectNow(a, at, e, undo) {
 
 // agents with no way onto novadesk: no switch, the reason instead, and that
 // it is why (@G_Z_Y on X read "Only Cursor's own models" beside "Can't
-// connect" as two things, and looked for Cursor CLI elsewhere)
+// connect" as two things, and looked for Cursor CLI elsewhere; Cursor is
+// connected through its local takeover proxy instead)
 const NATIVE_ONLY = {
-  cursor: "Uses only Cursor's own models, so novadesk can't connect it",
   copilot: "Uses only GitHub Copilot's own models, so novadesk can't connect it",
   goose: "Uses only Goose's own providers, so novadesk can't connect it",
   devin: "Uses only Devin's own models, so novadesk can't connect it",

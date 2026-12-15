@@ -8,8 +8,8 @@ import "testing"
 // are Cursor's.
 func TestCursorIsCursorCLI(t *testing.T) {
 	a := cursor(t.TempDir())
-	if a.Name != "Cursor CLI" {
-		t.Errorf("Name = %q, want Cursor CLI", a.Name)
+	if a.Name != "Cursor" {
+		t.Errorf("Name = %q, want Cursor", a.Name)
 	}
 	if a.ID != "cursor" || len(a.Aliases) != 1 || a.Aliases[0] != "cursor-agent" {
 		t.Errorf("id or aliases changed: %q %v", a.ID, a.Aliases)

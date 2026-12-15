@@ -698,6 +698,9 @@ func run(args []string) error {
 	// and Cursor Private Inference's variables, which the Mac's launchd
 	// forgets at a restart, for the gateway's address now
 	gateway.WhileServing = append(gateway.WhileServing, agent.KeepCursorLocalEnv)
+	// and Cursor's local takeover proxy, when it was connected before this
+	// start
+	gateway.WhileServing = append(gateway.WhileServing, agent.KeepCursorTakeover)
 	// and novadesk's models in OpenMausBot's engine, which OpenMausBot
 	// writes back as it held them when an engine is changed in it
 	gateway.WhileServing = append(gateway.WhileServing, agent.KeepOpenMausBotListed)

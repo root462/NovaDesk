@@ -862,7 +862,7 @@ func accountLabel(p provider.Provider) (name, icon string) {
 		name, icon = ag.Name, ag.Icon
 	} else if a.Agent == "cursor" {
 		// a Cursor subscription is served by the gateway, not an agent novadesk configures
-		name, icon = "Cursor CLI", "cursor"
+		name, icon = "Cursor", "cursor"
 	} else if a.Agent == "kiro" {
 		// Kiro's sign-in is novadesk's own, kiro-cli's or the Kiro IDE's
 		name, icon = "Kiro", "kiro-color"

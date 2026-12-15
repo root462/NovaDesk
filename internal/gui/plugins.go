@@ -865,7 +865,8 @@ func pluginRoutes(mux *http.ServeMux, w Windows) {
 		writeJSON(rw, map[string]string{"dir": dir})
 	})
 	// where plugins are installed: moves what is installed there and saves it;
-	// reset returns to plugins/ in novadesk's data folder
+	// reset returns to the default folder (plugins/ beside novadesk.exe on
+	// Windows)
 	mux.HandleFunc("POST /api/settings/plugin-dir", func(rw http.ResponseWriter, r *http.Request) {
 		var in struct {
 			Dir   string `json:"dir"`

@@ -67,6 +67,7 @@ const (
 var (
 	once     sync.Once
 	portable string // the data folder, or "" when installed
+	usedExe  string // the executable UseExecutable was given, or ""
 )
 
 // Portable is the data folder novadesk keeps everything in, or "" when it
@@ -92,7 +93,9 @@ func Portable() string {
 func UseExecutable(exe string) {
 	once.Do(func() {})
 	portable = ""
+	usedExe = ""
 	if exe != "" {
+		usedExe = exe
 		portable = Resolve(exe)
 	}
 }
@@ -292,6 +295,47 @@ func Redirected() string {
 		return def
 	}
 	return ""
+}
+
+// sandboxVar is testenv.Marker, which appdir can't import: a test binary
+// asks PluginsDir for the sandbox's folder, never the build folder's.
+const sandboxVar = "NOVADESK_TEST_SANDBOX"
+
+// PluginsDir is the default folder for plugins: plugins/ beside novadesk.exe
+// on an installed Windows novadesk (its installation folder), data/plugins
+// when portable, and Config()/plugins elsewhere, where the program folder
+// isn't the user's to write.
+func PluginsDir() string {
+	if p := Portable(); p != "" {
+		return filepath.Join(p, "plugins")
+	}
+	if runtime.GOOS == "windows" {
+		exe := usedExe
+		if exe == "" {
+			if os.Getenv(sandboxVar) != "" {
+				return filepath.Join(Config(), "plugins")
+			}
+			var err error
+			exe, err = os.Executable()
+			if err != nil {
+				exe = ""
+			}
+		}
+		if d := pluginsDirOn(runtime.GOOS, exe); d != "" {
+			return d
+		}
+	}
+	return filepath.Join(Config(), "plugins")
+}
+
+// pluginsDirOn is the installation-folder plugins folder for exe on goos,
+// or "" where there is none: only Windows installs novadesk into a folder
+// the user writes (data/ and Config() handle portable and other systems).
+func pluginsDirOn(goos, exe string) string {
+	if goos != "windows" || exe == "" {
+		return ""
+	}
+	return filepath.Join(Beside(exe), "plugins")
 }
 
 // Cache is the folder for what novadesk can fetch again (the models.dev

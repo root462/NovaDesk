@@ -630,6 +630,9 @@ func (a *Agent) Wired() bool {
 	if a.Native != nil {
 		return a.Native.Read().Provider == "connected"
 	}
+	if a.Takeover != nil {
+		return a.Takeover.Wired != nil && a.Takeover.Wired()
+	}
 	// joined by a provider named novadesk in the agent's own config (Hermes's
 	// providers.novadesk, VS Code's novadesk group), as a model on it is
 	if a.Joined != nil && a.Joined() || a.Beside != nil && a.Beside() {
@@ -749,6 +752,17 @@ func (a *Agent) ConnectHow() (c Connection, err error) {
 	defer func() { a.rewired(err) }()
 	if a.Native != nil {
 		return Connection{How: "joined"}, a.Native.Connect()
+	}
+	if a.Takeover != nil {
+		if a.Wired() {
+			return Connection{How: "kept"}, nil
+		}
+		if err := a.Takeover.Connect(); err != nil {
+			return Connection{}, err
+		}
+		forget(a.ID + disconnectedKey)
+		record(a.ID, "takeover", "1")
+		return Connection{How: "takeover"}, nil
 	}
 	if len(a.Fields) == 0 || a.Wired() {
 		return Connection{How: "kept"}, nil
@@ -987,6 +1001,11 @@ func (a *Agent) Disconnect() (err error) {
 		}
 		return a.Native.Execute(plan)
 	}
+	if a.Takeover != nil {
+		stash(map[string]string{a.ID + disconnectedKey: "1"})
+		record(a.ID, "takeover", "")
+		return a.Takeover.Disconnect()
+	}
 	if !a.Wired() {
 		// nothing of novadesk's in its config, but what novadesk remembers
 		// setting would still show it changed outside novadesk, among those
@@ -1114,8 +1133,8 @@ func (a *Agent) DisconnectOffline() error {
 // every field at.
 type reconnection struct {
 	NovaDesk map[string]string `json:"novadesk"`
-	Routed []string          `json:"routed,omitempty"`
-	Left   map[string]string `json:"left"`
+	Routed   []string          `json:"routed,omitempty"`
+	Left     map[string]string `json:"left"`
 }
 
 // reconnect puts back the models an agent was on when it was disconnected

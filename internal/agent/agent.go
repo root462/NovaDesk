@@ -187,6 +187,9 @@ type Agent struct {
 	Plugin string
 	Fields []Field
 	Native *NativeConnection
+	// Takeover, when set, connects an app by running a local HTTPS proxy
+	// and pointing the app's settings at it (Cursor).
+	Takeover *TakeoverConnection
 	// Notice, if set, is advice worth showing after a change: agents that
 	// read their config once at start-up need a restart to see it.
 	Notice func() string
@@ -662,6 +665,9 @@ func (a *Agent) detected() bool {
 	// ~/.dsh), and the agent can't be here: it couldn't make its folder
 	if a.Dir != "" && Taken(a.Dir) {
 		return false
+	}
+	if a.Takeover != nil && a.Takeover.Installed != nil && a.Takeover.Installed() {
+		return true
 	}
 	if a.configHere() && (a.otherCopy == nil || !a.otherCopy()) {
 		return true

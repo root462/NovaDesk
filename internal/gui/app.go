@@ -22,6 +22,7 @@ import (
 	"github.com/wailsapp/wails/v3/pkg/application"
 	"github.com/wailsapp/wails/v3/pkg/events"
 
+	"github.com/root462/NovaDesk/internal/agent"
 	"github.com/root462/NovaDesk/internal/appdir"
 	"github.com/root462/NovaDesk/internal/applog"
 	"github.com/root462/NovaDesk/internal/autostart"
@@ -496,6 +497,7 @@ func Run(version string, showMain bool, link string) error {
 				return
 			}
 			finishAgentRoutesOnQuit()
+			agent.SuspendCursorTakeover()
 			updates.install(false)
 		},
 		// Wails exits on some webview errors; say why before it does.

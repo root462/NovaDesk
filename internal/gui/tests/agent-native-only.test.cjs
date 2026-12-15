@@ -14,14 +14,13 @@ const { chromium, webkit } = require("playwright");
 const assets = path.resolve(__dirname, "../assets");
 const field = (value) => [{ key: "model", label: "model", value, options: [{ value }] }];
 const AGENTS = [
-  { id: "cursor", name: "Cursor CLI", icon: "cursor", path: "~/.cursor/cli-config.json", fields: field("auto") },
+  { id: "cursor", name: "Cursor", icon: "cursor", path: "~/.cursor/cli-config.json", fields: field("auto") },
   { id: "copilot", name: "GitHub Copilot CLI", path: "~/.copilot/config.json", fields: field("gpt-5") },
   { id: "goose", name: "Goose", path: "~/.config/goose/config.yaml", fields: field("gpt-5") },
   { id: "devin", name: "Devin", path: "~/.devin/config.json", fields: field("swe-1") },
 ];
 const CLIS = { cursor: { version: "2026.10.01-e373342", path: "/Users/me/.local/bin/cursor-agent" } };
 const WHY = {
-  cursor: "Uses only Cursor's own models, so novadesk can't connect it",
   copilot: "Uses only GitHub Copilot's own models, so novadesk can't connect it",
   goose: "Uses only Goose's own providers, so novadesk can't connect it",
   devin: "Uses only Devin's own models, so novadesk can't connect it",
@@ -69,7 +68,7 @@ for (const engine of (process.env.BROWSER ? [process.env.BROWSER] : ["chromium",
           await page.route("**/*", server(lang));
           await page.goto("http://novadesk.test/");
           await page.locator(`${row("cursor")} .ag-ver`).waitFor();
-          assert.equal(await page.locator(`${row("cursor")} .name`).first().textContent(), "Cursor CLI");
+          assert.equal(await page.locator(`${row("cursor")} .name`).first().textContent(), "Cursor");
           assert.equal(await page.locator(`${row("cursor")} .ag-ver`).textContent(), "2026.10.01-e373342");
           for (const id of Object.keys(WHY)) {
             const want = await said(page, lang, WHY[id]);

@@ -263,8 +263,9 @@ type Settings struct {
 	// PluginProxyCustom is PluginProxy's ProxyCustom.
 	PluginProxyCustom string `json:"pluginProxyCustom,omitempty"`
 	// PluginDir is where plugins and their dependencies are installed
-	// (plugin.Dir()); "" is the default: plugins/ in novadesk's data
-	// folder. Set by the plugin folder control, which moves what is there.
+	// (plugin.Dir()); "" is the default: plugins/ beside novadesk.exe on
+	// Windows, else plugins/ in novadesk's data folder. Set by the plugin
+	// folder control, which moves what is there.
 	PluginDir string `json:"pluginDir,omitempty"`
 	// UpdateProxy is the proxy novadesk's own update goes through: the
 	// update feed, the release notes and the release's file (moonlityu on
