@@ -22694,7 +22694,7 @@ async function openSettingsAt(e, tab, row) {
   void row.offsetWidth; // the light goes again on a second click
   row.classList.add("flash");
 }
-$("#prefs").onclick = () => { window.navFold?.("settings") || openSettings(); $("#prefs").blur(); };
+$("#prefs").onclick = () => { openSettings(); $("#prefs").blur(); };
 // Settings' search from any page (canlee886 on X): it finds the settings of
 // every page, finder.js. Back goes to the page it was brought up from
 async function findAnywhere() {
@@ -23077,7 +23077,6 @@ var NAV_SUBS = {
   usage: () => $("#usageTab"),
   library: () => $("#view-library .lib-tabs"),
   plugins: () => $("#view-plugins .lib-tabs"),
-  settings: () => $("#setTabs"),
 };
 // each tab's mark, from navicons.js (loaded with the first list)
 var NAV_SUB_IC;
@@ -23310,8 +23309,11 @@ function renderCrumb(items) {
   if (!c || c.hidden) return;
   const parts = [];
   let up = -1, to;
-  if (view === "settings") parts.push($("#prefs .side-l").textContent);
-  else {
+  if (view === "settings") {
+    parts.push($("#prefs .side-l").textContent);
+    const tab = $("#setTabs button.on");
+    if (tab) parts.push(tab.textContent.trim());
+  } else {
     const b = $(`#nav button[data-view="${tabOf(view)}"]`);
     let gl = b?.previousElementSibling;
     while (gl && !gl.matches(".nav-gl")) gl = gl.previousElementSibling;

@@ -746,7 +746,9 @@ body.side-nav .crumb { display: flex; align-items: baseline; gap: 7px; min-width
    away however far the page is scrolled */
 .crumb > .crumb-up { padding: 0; color: var(--muted); cursor: pointer; transition: color .15s ease; --wails-draggable: no-drag; }
 @media (hover: hover) and (pointer: fine) { .crumb > .crumb-up:hover { color: var(--fg); } }
-body.side-nav :is(#usageTab, #view-library .lib-tabs, #view-plugins .lib-tabs, #setTabs) { display: none !important; }
+body.side-nav :is(#usageTab, #view-library .lib-tabs, #view-plugins .lib-tabs) { display: none !important; }
+/* Settings keeps its own menu on its page even with the sidebar shown */
+body.side-nav #view-settings .set-tabs { display: flex; }
 /* the sidebar's button (app.js toggleSideNav), in the title bar where a Mac
    app has it: the drawing's left pane filled while the sidebar shows */
 .side-toggle { flex: none; }
