@@ -20268,15 +20268,15 @@ function renderSettings() {
   const site = el("button", "text", t("Open"));
   site.onclick = () => api("open", { url: "https://novadesk.careke.cn" }).catch(() => {});
   row(t("Website"), t("downloads, docs and what's new"), "novadesk.careke.cn", site);
-  // the facts that help a fix, copied (never put in the link), then the
-  // feedback post on X, to reply to there (River_WLan on X)
+  const repo = el("button", "github");
+  repo.innerHTML = GITHUB_SVG;
+  repo.append(el("span", "", "GitHub"));
+  repo.title = "github.com/root462/NovaDesk";
+  repo.onclick = () => api("open", { url: "https://github.com/root462/NovaDesk" }).catch(() => {});
+  row(t("Community"), t("questions, ideas and feedback on GitHub"), "", repo);
+  // a problem is reported directly on GitHub, in a new issue
   const report = el("button", "text", t("Open"));
-  report.onclick = async () => {
-    const f = await fetch("api/feedback?surface=" + (web ? "browser" : "app")).then((r) => r.ok ? r.json() : null).catch(() => null);
-    if (!f) return status(t("Couldn't read the details to copy"), "err");
-    await copy(f.text, "", report, t("Details copied. Paste them in your reply"));
-    api("open", { url: f.url }).catch(statusErr);
-  };
+  report.onclick = () => api("open", { url: ISSUES + "new" }).catch(statusErr);
   row(t("Report a problem"), "", "", report);
   // novadesk uninstall, from the app (Jevik_AI on X deleted novadesk's folders
   // by hand and Codex kept pointing at a gateway that was gone). Never in a
