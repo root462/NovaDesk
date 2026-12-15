@@ -31,6 +31,7 @@ html.omarchy .btn:hover { opacity: 1; background: color-mix(in srgb, var(--btn) 
 html.omarchy .btn.ghost { background: transparent; color: var(--ink); border-color: var(--line); }
 html.omarchy .btn.ghost:hover { border-color: var(--om-accent); color: var(--om-accent); background: transparent; }
 html.omarchy .btn .bird, html.omarchy .btn .bird-inv { filter: none; }
+html.omarchy .btn .bird-inv { background: #fff; }
 html.omarchy .theme, html.omarchy .icon-btn, html.omarchy .copy { border-color: var(--line); }
 html.omarchy .theme:hover, html.omarchy .icon-btn:hover, html.omarchy .copy:hover { color: var(--om-accent); border-color: var(--om-accent); }
 

@@ -1,12 +1,11 @@
 //go:build ignore
 
-// Icon generator. Everything novadesk shows is drawn from one bird: a round
-// little novadesk in profile, tail cocked, black and white, on a 44-unit grid.
-// novadesk.svg is the full drawing, its belly, shoulder and the slits in its
-// tail cut out of the black; the app tile uses it from 64px up.
-// novadesk-small.svg drops the eye, which would only be a speck; the tray and
-// the smaller tiles use it, and so does the header in
-// internal/gui/assets/index.html.
+// Icon generator. Everything novadesk shows is drawn from one penguin on a
+// 44-unit grid: novadesk.svg is the colour drawing with its eyes, the app
+// tile from 64px up; novadesk-small.svg drops the eyes, for the small tiles
+// and the header in internal/gui/assets/index.html. Tray and template icons
+// are the penguin's black silhouette, novadesk-silhouette.svg, its belly cut
+// out.
 //
 //	go run build/icon/gen.go tray internal/gui/tray.png     # 44px black template icon (macOS menu bar)
 //	go run build/icon/gen.go tray-flap internal/gui/trayflap # its frames when clicked (a size after the folder for a bigger look)
@@ -14,6 +13,7 @@
 //	go run build/icon/gen.go app 64 internal/gui/icon.png   # app icon at a given size
 //	go run build/icon/gen.go win 256 build/windows/icon-256.png # the Windows tile, filling its square
 //	go run build/icon/gen.go win-ico internal/gui/icon-windows.ico # it at the tray's sizes, one .ico
+//	go run build/icon/gen.go web 512 internal/gui/assets/icons/icon-512.png # black penguin on a near-white ground, for web's accent tint
 //	make icons                                              # regenerates all of them plus novadesk.icns
 package main
 
@@ -21,6 +21,7 @@ import (
 	"bytes"
 	_ "embed"
 	"encoding/binary"
+	"encoding/xml"
 	"fmt"
 	"image"
 	"image/color"
@@ -37,6 +38,8 @@ var (
 	fullSVG string
 	//go:embed novadesk-small.svg
 	smallSVG string
+	//go:embed novadesk-silhouette.svg
+	silhouetteSVG string
 )
 
 func main() {
@@ -72,6 +75,9 @@ func main() {
 	case len(os.Args) == 4 && os.Args[1] == "win":
 		n, _ := strconv.Atoi(os.Args[2])
 		img = win(n)
+	case len(os.Args) == 4 && os.Args[1] == "web":
+		n, _ := strconv.Atoi(os.Args[2])
+		img = web(n)
 	case len(os.Args) == 3 && os.Args[1] == "win-ico":
 		if err := winICO(os.Args[2], trayICOSizes); err != nil {
 			fmt.Fprintln(os.Stderr, err)
@@ -190,7 +196,7 @@ type hint struct {
 // h.rim where it is thinner, measured in from the outline, and the tail's
 // thin slits filled when h.close says so.
 func hinted(n int, k, ox, oy float64, h hint) []float64 {
-	bird := parse(smallSVG)
+	bird := parse(silhouetteSVG)
 	sx, oy := snapped(bird, k, ox, oy)
 	if !h.upright {
 		ox = sx
@@ -344,23 +350,23 @@ func edt(set []bool, N int) []float64 {
 const (
 	flapSecs  = 0.9
 	flapEvery = 0.03 // a frame every 30ms: internal/gui's flap plays them so
-	// the clip paths of index.html's #bird-body (even-odd: the wing is cut
+	// the clip paths of index.html's #bird-body (even-odd: the wings are cut
 	// out of it), #bird-tail and #bird-wing, their H and V written as L for
 	// parse
-	clipBody = "M16 0L44 0L44 44L0 44L0 26.4L10.6 26.4L13 24.2L16 19Z M29.8 18.3L26 19L22 21L17 23.5L14.6 24.7L10.6 26.4L6 29V32L9 31.5L12.5 32L16.4 31.8L19 31.4L24 28.8L28.5 24L30.6 21.4Z"
-	clipTail = "M0 0L17 0L17.2 19.6L14 25L10.6 26.4L0 26.4Z"
-	clipWing = "M29.8 18.3L26 19L22 21L17 23.5L14.6 24.7L10.6 26.4L6 29V32L9 31.5L12.5 32L16.4 31.8L19 31.4L24 28.8L28.5 24L30.6 21.4Z"
+	clipBody = "M0 0L44 0L44 44L0 44Z M0 18L10.5 18L10.5 35.6L0 35.6Z M33.5 18L44 18L44 35.6L33.5 35.6Z"
+	clipTail = "M0 18L10.5 18L10.5 35.6L0 35.6Z"
+	clipWing = "M33.5 18L44 18L44 35.6L33.5 35.6Z"
 )
 
 // A keyframe: at is the fraction of the animation, deg the rotation.
 type key struct{ at, deg float64 }
 
 var (
-	wingKeys = []key{{0, 0}, {.12, 10}, {.26, -3}, {.40, 8}, {.56, -2}, {.72, 3}, {1, 0}}
+	wingKeys = []key{{0, 0}, {.12, -10}, {.26, 3}, {.40, -8}, {.56, 2}, {.72, -3}, {1, 0}}
 	tailKeys = []key{{0, 0}, {.18, 16}, {.36, -7}, {.54, 9}, {.72, -3}, {.86, 2}, {1, 0}}
 	bobKeys  = []key{{0, 0}, {.18, -4}, {.40, 2}, {.62, -1}, {1, 0}}
-	// transform-origin, in the viewBox
-	wingAt, tailAt, bobAt = [2]float64{30, 19.8}, [2]float64{14, 22}, [2]float64{26, 38}
+	// transform-origin, in the viewBox (the penguin's wings and feet)
+	wingAt, tailAt, bobAt = [2]float64{35.4, 19.25}, [2]float64{8.6, 19.25}, [2]float64{22, 41.3}
 )
 
 // trayFlap writes the frames the tray icon plays when it is clicked,
@@ -368,7 +374,7 @@ var (
 // both ends left out. Each is hinted as tray() is: moved as far onto the
 // grid, and each piece's rim as wide, so the ring doesn't thin as it flaps.
 func trayFlap(dir string, S int) error {
-	bird := parse(smallSVG)
+	bird := parse(silhouetteSVG)
 	body, tail, wing := parse(`d="`+clipBody+`"`), parse(`d="`+clipTail+`"`), parse(`d="`+clipWing+`"`)
 	n := int(math.Round(flapSecs / flapEvery))
 	const ss = 8
@@ -511,7 +517,7 @@ func glyph(n int) image.Image {
 	S := float64(n)
 	k := S * 0.8 / 44
 	o := S/2 - 22*k
-	cov := coverage(parse(fullSVG), n, 4, k, o, o)
+	cov := coverage(parse(silhouetteSVG), n, 4, k, o, o)
 	img := image.NewNRGBA(image.Rect(0, 0, n, n))
 	for i, a := range cov {
 		img.SetNRGBA(i%n, i/n, color.NRGBA{0, 0, 0, uint8(a*255 + 0.5)})
@@ -540,7 +546,9 @@ func win(n int) image.Image {
 }
 
 // tile draws the rounded square inset from each edge of an n-pixel canvas,
-// its corners of the given radius, and the bird on it at .8 of its side.
+// its corners of the given radius, and the penguin on it at .8 of its side.
+// The colour drawing is used on the light tile; a dark tile (macOS 26's
+// dark appearance) keeps the silhouette in white, so the ink reads.
 func tile(n int, inset, radius float64, dark bool) image.Image {
 	S := float64(n)
 	side := S - 2*inset
@@ -549,46 +557,290 @@ func tile(n int, inset, radius float64, dark bool) image.Image {
 	ss := 4
 	if n <= 64 {
 		ss = 8
+	} else if n >= 1024 {
+		ss = 2
 	}
-	// under 64px the eye is a grey speck; leave it out
+	if dark {
+		bird := coverage(parse(silhouetteSVG), n, ss, k, o, o)
+		if n < 64 {
+			bird = hinted(n, k, o, o, trayHint(n))
+		}
+		bg1, bg2, ink := 0x3a, 0x22, 0xf4
+		img := image.NewNRGBA(image.Rect(0, 0, n, n))
+		for y := 0; y < n; y++ {
+			for x := 0; x < n; x++ {
+				cov, _ := tileSamples(x, y, ss, inset, side, radius)
+				if cov == 0 {
+					continue
+				}
+				t := float64(y) / S
+				bg := float64(bg1)*(1-t) + float64(bg2)*t
+				a := bird[y*n+x]
+				g := uint8(bg*(1-a) + float64(ink)*a + 0.5)
+				img.SetNRGBA(x, y, color.NRGBA{g, g, g, uint8(float64(cov)/float64(ss*ss)*255 + 0.5)})
+			}
+		}
+		return img
+	}
+	N := n * ss
+	buf := make([]color.NRGBA, N*N)
 	shape := fullSVG
 	if n < 64 {
 		shape = smallSVG
 	}
-	bird := coverage(parse(shape), n, ss, k, o, o)
-	if n < 64 {
-		// the belly's ring would be a grey haze: hinted, as the tray's is
-		bird = hinted(n, k, o, o, trayHint(n))
-	}
-	bg1, bg2 := 0xff, 0xec // top, bottom
-	ink := 0x16
-	if dark {
-		// the Dock's dark appearance (macOS 26): the bird in white on a
-		// dark tile, as macOS would otherwise darken the tile under a black
-		// bird and lose it (#117)
-		bg1, bg2, ink = 0x3a, 0x22, 0xf4
-	}
+	fillShapes(buf, parseArt(shape), N, ss, k, o, o)
 	img := image.NewNRGBA(image.Rect(0, 0, n, n))
 	for y := 0; y < n; y++ {
 		for x := 0; x < n; x++ {
-			var tile float64
+			var sumR, sumG, sumB, cov float64
+			t := float64(y) / S
+			bg := math.Round(0xff*(1-t) + 0xec*t)
 			for sy := 0; sy < ss; sy++ {
 				for sx := 0; sx < ss; sx++ {
 					fx := float64(x) + (float64(sx)+0.5)/float64(ss)
 					fy := float64(y) + (float64(sy)+0.5)/float64(ss)
-					if roundRect(fx, fy, inset, inset, side, side, radius) {
-						tile++
+					if !roundRect(fx, fy, inset, inset, side, side, radius) {
+						continue
+					}
+					cov++
+					c := buf[(y*ss+sy)*N+x*ss+sx]
+					if c.A != 0 {
+						sumR += float64(c.R)
+						sumG += float64(c.G)
+						sumB += float64(c.B)
+					} else {
+						sumR += bg
+						sumG += bg
+						sumB += bg
 					}
 				}
 			}
-			if tile == 0 {
+			if cov == 0 {
 				continue
 			}
-			t := float64(y) / S
-			bg := float64(bg1)*(1-t) + float64(bg2)*t
-			a := bird[y*n+x]
-			g := uint8(bg*(1-a) + float64(ink)*a + 0.5)
-			img.SetNRGBA(x, y, color.NRGBA{g, g, g, uint8(tile / float64(ss*ss) * 255)})
+			img.SetNRGBA(x, y, color.NRGBA{
+				R: uint8(sumR/cov + 0.5), G: uint8(sumG/cov + 0.5), B: uint8(sumB/cov + 0.5),
+				A: uint8(cov/float64(ss*ss)*255 + 0.5),
+			})
+		}
+	}
+	return img
+}
+
+// tileSamples is how many of an output pixel's ss×ss samples lie in the
+// rounded tile, and the ss×ss fraction as the old alpha.
+func tileSamples(x, y, ss int, inset, side, radius float64) (int, float64) {
+	n := 0
+	for sy := 0; sy < ss; sy++ {
+		for sx := 0; sx < ss; sx++ {
+			fx := float64(x) + (float64(sx)+0.5)/float64(ss)
+			fy := float64(y) + (float64(sy)+0.5)/float64(ss)
+			if roundRect(fx, fy, inset, inset, side, side, radius) {
+				n++
+			}
+		}
+	}
+	return n, float64(n) / float64(ss*ss)
+}
+
+// artShape is one shape of the colour drawing: an ellipse, circle or path
+// flattened to closed rings in the 44-unit viewBox, and its fill.
+type artShape struct {
+	id    string
+	fill  color.NRGBA
+	rings [][][2]float64
+}
+
+// parseArt reads the ellipses, circles and paths of a colour SVG in
+// document order, each with its fill.
+func parseArt(svg string) []artShape {
+	dec := xml.NewDecoder(strings.NewReader(svg))
+	var out []artShape
+	for {
+		tok, err := dec.Token()
+		if err != nil {
+			break
+		}
+		st, ok := tok.(xml.StartElement)
+		if !ok {
+			continue
+		}
+		attr := map[string]string{}
+		for _, a := range st.Attr {
+			attr[a.Name.Local] = a.Value
+		}
+		num := func(k string) float64 { v, _ := strconv.ParseFloat(attr[k], 64); return v }
+		fill, ok := hexColor(attr["fill"])
+		if !ok {
+			continue
+		}
+		sh := artShape{id: attr["id"], fill: fill}
+		switch st.Name.Local {
+		case "ellipse", "circle":
+			cx, cy := num("cx"), num("cy")
+			rx, ry := num("rx"), num("ry")
+			if st.Name.Local == "circle" {
+				rx, ry = num("r"), num("r")
+			}
+			var ring [][2]float64
+			for i := 0; i < 64; i++ {
+				a := float64(i) / 64 * 2 * math.Pi
+				ring = append(ring, [2]float64{cx + rx*math.Cos(a), cy + ry*math.Sin(a)})
+			}
+			sh.rings = [][][2]float64{ring}
+		case "path":
+			sh.rings = parseD(attr["d"])
+		default:
+			continue
+		}
+		if len(sh.rings) > 0 {
+			out = append(out, sh)
+		}
+	}
+	return out
+}
+
+// hexColor reads #RRGGBB.
+func hexColor(s string) (color.NRGBA, bool) {
+	if len(s) != 7 || s[0] != '#' {
+		return color.NRGBA{}, false
+	}
+	v, err := strconv.ParseUint(s[1:], 16, 32)
+	if err != nil {
+		return color.NRGBA{}, false
+	}
+	return color.NRGBA{R: uint8(v >> 16), G: uint8(v >> 8), B: uint8(v), A: 255}, true
+}
+
+// parseD flattens absolute M, L, C, Q and Z paths to closed rings.
+func parseD(d string) [][][2]float64 {
+	f := strings.Fields(strings.NewReplacer("M", " M ", "L", " L ", "C", " C ", "Q", " Q ", "Z", " Z ", ",", " ").Replace(d))
+	num := func(i int) float64 { x, _ := strconv.ParseFloat(f[i], 64); return x }
+	var rings [][][2]float64
+	var pts [][2]float64
+	cmd := ""
+	for i := 0; i < len(f); {
+		if c := f[i]; c == "M" || c == "L" || c == "C" || c == "Q" || c == "Z" {
+			cmd = c
+			i++
+		}
+		switch cmd {
+		case "M", "L":
+			if cmd == "M" && len(pts) > 0 {
+				rings, pts = append(rings, pts), nil
+			}
+			pts = append(pts, [2]float64{num(i), num(i + 1)})
+			i += 2
+			cmd = "L"
+		case "C":
+			p := pts[len(pts)-1]
+			c := [8]float64{p[0], p[1], num(i), num(i + 1), num(i + 2), num(i + 3), num(i + 4), num(i + 5)}
+			for s := 1; s <= 12; s++ {
+				t := float64(s) / 12
+				m := 1 - t
+				pts = append(pts, [2]float64{
+					m*m*m*c[0] + 3*m*m*t*c[2] + 3*m*t*t*c[4] + t*t*t*c[6],
+					m*m*m*c[1] + 3*m*m*t*c[3] + 3*m*t*t*c[5] + t*t*t*c[7],
+				})
+			}
+			i += 6
+		case "Q":
+			p := pts[len(pts)-1]
+			c := [6]float64{p[0], p[1], num(i), num(i + 1), num(i + 2), num(i + 3)}
+			for s := 1; s <= 10; s++ {
+				t := float64(s) / 10
+				m := 1 - t
+				pts = append(pts, [2]float64{
+					m*m*c[0] + 2*m*t*c[2] + t*t*c[4],
+					m*m*c[1] + 2*m*t*c[3] + t*t*c[5],
+				})
+			}
+			i += 4
+		case "Z":
+			if len(pts) > 0 {
+				rings, pts = append(rings, pts), nil
+			}
+		default:
+			i++
+		}
+	}
+	if len(pts) > 0 {
+		rings = append(rings, pts)
+	}
+	return rings
+}
+
+// fillShapes paints shapes onto an N×N grid of samples (ss to a pixel, k to a
+// unit, the drawing at ox, oy), later shapes over earlier ones; empty samples
+// keep alpha 0, painted ones get the shape's colour, alpha 255. Even-odd.
+func fillShapes(buf []color.NRGBA, shapes []artShape, N, ss int, k, ox, oy float64) {
+	var xs []float64
+	for _, sh := range shapes {
+		for sy := 0; sy < N; sy++ {
+			v := ((float64(sy)+0.5)/float64(ss) - oy) / k
+			xs = xs[:0]
+			for _, r := range sh.rings {
+				for i, j := 0, len(r)-1; i < len(r); j, i = i, i+1 {
+					a, b := r[j], r[i]
+					if (a[1] > v) != (b[1] > v) {
+						xs = append(xs, (a[0]+(v-a[1])*(b[0]-a[0])/(b[1]-a[1]))*k*float64(ss)+ox*float64(ss))
+					}
+				}
+			}
+			sort.Float64s(xs)
+			for i := 0; i+1 < len(xs); i += 2 {
+				lo := int(math.Max(0, math.Ceil(xs[i]-0.5)))
+				hi := int(math.Min(float64(N), math.Ceil(xs[i+1]-0.5)))
+				for x := lo; x < hi; x++ {
+					buf[sy*N+x] = sh.fill
+				}
+			}
+		}
+	}
+}
+
+// web draws the logo for novadesk web's accent tint: the black silhouette
+// with its white belly on the palest grey ground, full-bleed and opaque, so
+// markPNG can mix every grey pixel toward the chosen accent.
+func web(n int) image.Image {
+	ss := 4
+	if n >= 512 {
+		ss = 2
+	}
+	N := n * ss
+	S := float64(n)
+	k := S * 0.8 / 44
+	o := S/2 - 22*k
+	buf := make([]color.NRGBA, N*N)
+	for sy := 0; sy < N; sy++ {
+		t := (float64(sy) + 0.5) / float64(N)
+		v := uint8(math.Round(253 + (238-253)*t))
+		row := buf[sy*N : (sy+1)*N]
+		for i := range row {
+			row[i] = color.NRGBA{v, v, v, 255}
+		}
+	}
+	for _, sh := range parseArt(smallSVG) {
+		if sh.id == "belly" {
+			sh.fill = color.NRGBA{255, 255, 255, 255}
+			fillShapes(buf, []artShape{sh}, N, ss, k, o, o)
+		}
+	}
+	fillShapes(buf, []artShape{{fill: color.NRGBA{0, 0, 0, 255}, rings: parse(silhouetteSVG)}}, N, ss, k, o, o)
+	img := image.NewNRGBA(image.Rect(0, 0, n, n))
+	for y := 0; y < n; y++ {
+		for x := 0; x < n; x++ {
+			var r, g, b float64
+			for sy := 0; sy < ss; sy++ {
+				for sx := 0; sx < ss; sx++ {
+					c := buf[(y*ss+sy)*N+x*ss+sx]
+					r += float64(c.R)
+					g += float64(c.G)
+					b += float64(c.B)
+				}
+			}
+			div := float64(ss * ss)
+			img.SetNRGBA(x, y, color.NRGBA{uint8(r/div + 0.5), uint8(g/div + 0.5), uint8(b/div + 0.5), 255})
 		}
 	}
 	return img

@@ -198,8 +198,8 @@ body { min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: col
 .card { width: 100%; max-width: 480px; background: var(--card); border: 1px solid var(--line); border-radius: 20px; box-shadow: var(--shadow); padding: 34px 30px 26px; text-align: center; }
 .mark { display: flex; align-items: center; justify-content: center; gap: 14px; margin-bottom: 22px; }
 .mark .tile { width: 52px; height: 52px; border-radius: 14px; border: 1px solid var(--line); display: grid; place-items: center; background: var(--bg); font-weight: 650; font-size: 20px; color: var(--ink); overflow: hidden; }
-.mark .tile img { width: 32px; height: 32px; object-fit: contain; border-radius: 6px; }
-.mark .tile img.bird { width: 30px; height: 30px; border-radius: 0; }
+.mark .tile img, .mark .tile .mb { width: 32px; height: 32px; object-fit: contain; border-radius: 6px; }
+.mark .tile .bird { width: 30px; height: 30px; border-radius: 0; }
 .mark .tile .pz { width: 24px; height: 24px; color: var(--ink2); }
 .mark .plus { color: var(--ink3); font-size: 18px; }
 h1 { font-size: 23px; letter-spacing: -.02em; line-height: 1.25; margin: 0 0 8px; font-weight: 660; overflow-wrap: anywhere; }

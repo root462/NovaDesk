@@ -48,7 +48,7 @@ body { background: #0b0b0c; color: #f2f2f3; position: relative; -webkit-font-smo
 .left { position: absolute; left: 60px; top: 52px; width: 500px; height: 526px; display: flex; flex-direction: column; }
 .top { display: flex; align-items: center; justify-content: space-between; }
 .brand { display: flex; align-items: center; gap: 14px; font-size: 25px; font-weight: 650; letter-spacing: -.01em; }
-.brand img { width: 40px; height: 40px; filter: invert(1); }
+.brand img { width: 40px; height: 40px; background: #fff; border-radius: 10px; padding: 3px; box-sizing: border-box; }
 .site { font-size: 17px; color: #7a7a82; }
 h1 { margin-top: auto; font-weight: 700; letter-spacing: -.035em; line-height: 1.04; font-size: var(--h, 60px); }
 h1 span { display: block; color: #7a7a82; }

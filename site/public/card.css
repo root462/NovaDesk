@@ -6,7 +6,7 @@
 .cc-top { position: relative; max-width: 760px; margin: 0 auto; padding: 22px 24px 0; }
 .cc-top a { display: inline-flex; align-items: center; gap: 8px; color: #a4a4a9; text-decoration: none; font-size: 14px; font-weight: 500; transition: color .15s ease; }
 .cc-top a:hover { color: #ececee; }
-.cc-top .bird { filter: invert(1); }
+.cc-top .bird { background: #fff; border-radius: 6px; }
 .cc { max-width: 760px; width: 100%; margin: 0 auto; padding: 28px 24px 72px; box-sizing: border-box; }
 .cc-stage { position: relative; display: flex; justify-content: center; padding: 44px 24px 52px; perspective: 1600px; animation: cc-in .3s cubic-bezier(.23, 1, .32, 1); }
 .cc-stage[hidden] { display: none; }

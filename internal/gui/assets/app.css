@@ -317,19 +317,19 @@ body:not(.window.linux) #winclose { display: none; }
 .logo svg { display: block; overflow: visible; }
 .logo .parts, .logo.wag .whole { display: none; }
 .logo.wag .parts { display: inline; }
-.logo .tail { transform-box: view-box; transform-origin: 14px 22px; }
-.logo .wing { transform-box: view-box; transform-origin: 30px 19.8px; }
-.logo .bird { transform-box: view-box; transform-origin: 26px 38px; }
+.logo .tail { transform-box: view-box; transform-origin: 8.6px 19.25px; }
+.logo .wing { transform-box: view-box; transform-origin: 35.4px 19.25px; }
+.logo .bird { transform-box: view-box; transform-origin: 22px 41.3px; }
 .logo.wag .tail { animation: tail-flick .9s cubic-bezier(.3, 0, .3, 1); }
 .logo.wag .wing { animation: wing-flap .9s cubic-bezier(.3, 0, .3, 1); }
 .logo.wag .bird { animation: bird-bob .9s cubic-bezier(.3, 0, .3, 1); }
 @keyframes wing-flap {
   0%, 100% { transform: none; }
-  12% { transform: rotate(10deg); }
-  26% { transform: rotate(-3deg); }
-  40% { transform: rotate(8deg); }
-  56% { transform: rotate(-2deg); }
-  72% { transform: rotate(3deg); }
+  12% { transform: rotate(-10deg); }
+  26% { transform: rotate(3deg); }
+  40% { transform: rotate(-8deg); }
+  56% { transform: rotate(2deg); }
+  72% { transform: rotate(-3deg); }
 }
 @keyframes tail-flick {
   0%, 100% { transform: none; }
@@ -346,6 +346,9 @@ body:not(.window.linux) #winclose { display: none; }
   62% { transform: rotate(-1deg); }
 }
 .logo { color: var(--fg); display: inline-flex; } /* ink, like the wordmark; the accent blue fought the text in light mode */
+/* the colour penguin needs a light tile behind it on the dark header, or its ink body sinks into the ground */
+:root[data-theme="dark"] .logo svg { background: #fff; border-radius: 5px; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .logo svg { background: #fff; border-radius: 5px; } }
 .seg {
   position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
   display: inline-flex; padding: 2px; border-radius: 8px;
@@ -1581,10 +1584,10 @@ body.masked :hover > .acct-eye, body.masked .pq-card:hover .acct-eye, body.maske
 .sk-bird { position: absolute; left: 0; top: 0; width: 0; height: 0; z-index: 1; pointer-events: none; }
 .sk-bird.roam { position: fixed; z-index: 32; }
 .sk-bird svg { position: absolute; left: -13.2px; top: -19.6px; width: 22px; height: 22px; color: var(--fg); fill: currentColor; overflow: visible; }
-.sk-bird .tail { transform-box: view-box; transform-origin: 14px 22px; }
-.sk-bird .wing { transform-box: view-box; transform-origin: 30px 19.8px; }
+.sk-bird .tail { transform-box: view-box; transform-origin: 8.6px 19.25px; }
+.sk-bird .wing { transform-box: view-box; transform-origin: 35.4px 19.25px; }
 .sk-bird[data-flap] .wing { animation: sk-flap .16s ease-in-out infinite alternate; }
-@keyframes sk-flap { from { transform: rotate(-22deg); } to { transform: rotate(18deg); } }
+@keyframes sk-flap { from { transform: rotate(22deg); } to { transform: rotate(-18deg); } }
 .sk-cost { width: 72px; height: 15px; }
 .skeleton-card { min-height: 78px; display: flex; flex-direction: column; gap: 9px; justify-content: center; }
 .sk-title { width: 38%; height: 12px; }

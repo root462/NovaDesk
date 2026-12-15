@@ -469,7 +469,7 @@ a,.me{color:var(--mute);text-decoration:none;white-space:nowrap;transition:color
 a:hover,.me:hover{color:var(--fg)}
 .brand{display:flex;align-items:center;gap:6px;color:var(--fg);font-weight:600}
 .brand img{width:16px;height:16px}
-@media (prefers-color-scheme:dark){.brand img{filter:invert(1)}}
+@media (prefers-color-scheme:dark){.brand img{background:#fff;border-radius:4px}}
 iframe{flex:1;width:100%;border:0}
 ${live ? LIVE_CSS : ""}</style>
 </head>

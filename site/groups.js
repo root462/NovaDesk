@@ -762,7 +762,7 @@ body { min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: col
 .card { width: 100%; max-width: 520px; background: var(--card); border: 1px solid var(--line); border-radius: 20px; box-shadow: var(--shadow); padding: 34px 30px 26px; }
 .mark { display: flex; justify-content: center; margin-bottom: 20px; }
 .mark .tile { width: 52px; height: 52px; border-radius: 14px; border: 1px solid var(--line); display: grid; place-items: center; background: var(--bg); }
-.mark .tile img { width: 30px; height: 30px; }
+.mark .tile img, .mark .tile .mb { width: 30px; height: 30px; }
 h1 { font-size: 23px; letter-spacing: -.02em; line-height: 1.25; margin: 0 0 6px; font-weight: 660; overflow-wrap: anywhere; text-align: center; }
 .sub { color: var(--ink3); font-size: 14px; margin: 0 0 8px; text-align: center; overflow-wrap: anywhere; }
 .desc { color: var(--ink2); font-size: 15px; margin: 8px 0 0; text-align: center; overflow-wrap: anywhere; }

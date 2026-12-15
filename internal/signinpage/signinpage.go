@@ -55,6 +55,7 @@ body{background:var(--bg);color:var(--fg);font:15px/1.5 -apple-system,BlinkMacSy
 h1{font-size:18px;font-weight:620;margin:0 0 6px;letter-spacing:-.01em}p{margin:0;color:var(--muted);font-size:14px;overflow-wrap:anywhere}
 .by{margin-top:24px;display:flex;align-items:center;justify-content:center;gap:7px;font-size:12.5px;font-weight:560;color:var(--muted);letter-spacing:.01em}
 .by svg{width:20px;height:20px;fill:currentColor}
+@media (prefers-color-scheme:dark){.by svg{background:#fff;border-radius:5px;padding:1px;box-sizing:content-box}}
 .nb{white-space:nowrap}
 @media (prefers-reduced-motion:reduce){.card{animation:none}}
 @keyframes in{from{opacity:0;transform:translateY(6px) scale(.98)}}
