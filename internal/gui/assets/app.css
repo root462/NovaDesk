@@ -5006,6 +5006,14 @@ body.window:not(.side-nav) #view-settings .set-head { top: -2px; }
   box-shadow: 0 1px 0 transparent; opacity: 0; transition: opacity .18s var(--ease-out), box-shadow .18s var(--ease);
 }
 #view-settings .set-head.stuck::before { opacity: 1; box-shadow: 0 1px 0 var(--line-2); }
+/* beside the sidebar the menu lives inside the Settings page: its sticky
+   cover is plain page colour, with no rounded bottom edge or hairline
+   showing as a white line over the rows beneath it */
+body.side-nav #view-settings .set-head::before {
+  top: -14px; bottom: -16px; left: -24px; right: -24px; border-radius: 0;
+  background: var(--bg); -webkit-backdrop-filter: none; backdrop-filter: none;
+  box-shadow: none !important;
+}
 @supports not (color: color-mix(in srgb, red 50%, blue)) { #view-settings .set-head::before { background: var(--bg); } }
 .set-q { flex: 0 1 180px; margin-left: auto; min-width: 120px; }
 .set-searching .set-tabs { display: none; }
