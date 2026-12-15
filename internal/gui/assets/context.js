@@ -1013,7 +1013,7 @@
   // ---------- the Usage page's Context tab ----------
 
   const CTX_RANGES = [["1", "Today"], ["7", "7 days"], ["30", "30 days"]];
-  let ctxDays = "7";
+  let ctxDays = "1";
   try { const d = localStorage.getItem("novadesk.ctxDays"); if (CTX_RANGES.some(([id]) => id === d)) ctxDays = d; } catch {}
   let ctxData = null, ctxJSON = "", ctxRead = 0, ctxOpen = "", ctxAgent = "all";
   // the days the pane shows "Reading…" for: a second read before the history
