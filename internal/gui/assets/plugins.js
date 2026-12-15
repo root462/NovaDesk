@@ -2092,7 +2092,7 @@
     main.append(readme);
     ed.append(main);
     const bar = el("div", "bar");
-    bar.append(el("span", "note", t("Plugins are other people's code: they sign in and make the requests, or see them as middleware.")), el("span", "grow"));
+    bar.append(el("span", "grow"));
     const close = el("button", "text", t("Close"));
     close.onclick = () => { stop(); closeConfirmAsk(); };
     bar.append(close);
