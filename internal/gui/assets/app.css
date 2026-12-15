@@ -654,7 +654,13 @@ body.side-nav #nav .nav-gl-fold:active { transform: none; }
 .nav-sub > button > em.up { color: var(--accent); font-weight: calc(500 + var(--ui-shift, 0)); }
 /* a new plugin partner: Discover has the still dot Plugins has */
 .nav-sub > button > i.nav-new { flex: none; margin-left: auto; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
-body.side-nav #nav > .nav-sub-pinned { margin-top: 2px; }
+/* the Plugins group's tabs read as top-level items under the heading, as
+   Models' do: no tree guide or indent, same row shape as #nav > button */
+body.side-nav #nav > .nav-sub-pinned { margin: 2px 0 6px; padding-left: 0; gap: 1px; }
+body.side-nav #nav > .nav-sub-pinned::before { display: none; }
+body.side-nav #nav > .nav-sub-pinned > .nav-hl { left: 0; right: 0; height: 30px; border-radius: 7px; background: var(--card); box-shadow: var(--seg-edge); }
+body.side-nav #nav > .nav-sub-pinned > button { width: 100%; height: 30px; padding: 0 8px; gap: 9px; border-radius: 7px; font-size: 13px; }
+body.side-nav #nav > .nav-sub-pinned > button > :is(svg, .nav-s-ic) { width: 16px; height: 16px; margin-left: 0; }
 /* the selection (.nav-hl) is the only shape in the list: a row hovered or
    pressed has no ground of its own, which would show where the finger is
    before the selection slides there */
