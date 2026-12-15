@@ -166,6 +166,13 @@ release-cli: assets-pack conpty-pair
 WINVER = $(shell echo $(VERSION) | sed -E 's/^v//; s/[^0-9.].*//')
 WINVER4 = $(shell echo $(WINVER) | awk -F. '{ printf "%d.%d.%d.%d", $$1, $$2, $$3, $$4 }')
 NSIS ?= makensis
+ifeq ($(OS),Windows_NT)
+NSIS_OPT = /
+NSIS_PATHS =
+else
+NSIS_OPT = -
+NSIS_PATHS = -DAPP_SRC=../../dist/novadesk-windows-$$arch.exe -DOUT_FILE=../../dist/novadesk-windows-$$arch-setup.exe -DAPP_ICON=../../internal/gui/icon-windows.ico
+endif
 release-windows: assets-pack conpty-pair
 	@mkdir -p dist
 	@go run github.com/tc-hib/go-winres@v0.3.3 make --in build/windows/winres.json --arch amd64,arm64 --out rsrc \
@@ -174,7 +181,7 @@ release-windows: assets-pack conpty-pair
 		echo "  windows/$$arch (installer)"; \
 		CGO_ENABLED=0 GOOS=windows GOARCH=$$arch go build -trimpath -buildvcs=false -ldflags="-s -w" -o internal/update/launcher-$$arch.com ./internal/update/launcher || exit 1; \
 		CGO_ENABLED=0 GOOS=windows GOARCH=$$arch go build $$M -tags production,comlauncher,packedassets,conptypair,$(LEAN) -trimpath -ldflags="$(LDFLAGS) -H windowsgui" -o dist/novadesk-windows-$$arch.exe . || exit 1; \
-		( cd build/windows && MSYS2_ARG_CONV_EXCL='*' "$(NSIS)" /DVERSION="$(or $(WINVER),0.0.0)" /DVER4="$(or $(WINVER4),0.0.0.0)" /DAPP_ARCH=$$arch installer.nsi ) || exit 1; \
+		( cd build/windows && MSYS2_ARG_CONV_EXCL='*' "$(NSIS)" $(NSIS_OPT)DVERSION="$(or $(WINVER),0.0.0)" $(NSIS_OPT)DVER4="$(or $(WINVER4),0.0.0.0)" $(NSIS_OPT)DAPP_ARCH=$$arch $(NSIS_PATHS) installer.nsi ) || exit 1; \
 		rm -f dist/novadesk-windows-$$arch.exe; \
 	done; rm -f rsrc_windows_*.syso internal/update/launcher-*.com
 

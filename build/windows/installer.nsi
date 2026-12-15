@@ -23,12 +23,20 @@ SetCompressor /SOLID lzma
 
 !define APP_NAME "NovaDesk"
 !define APP_EXE "novadesk.exe"
-!define APP_SRC "..\..\dist\novadesk-windows-${APP_ARCH}.exe"
+!ifndef APP_SRC
+  !define APP_SRC "..\..\dist\novadesk-windows-${APP_ARCH}.exe"
+!endif
+!ifndef OUT_FILE
+  !define OUT_FILE "..\..\dist\novadesk-windows-${APP_ARCH}-setup.exe"
+!endif
+!ifndef APP_ICON
+  !define APP_ICON "..\..\internal\gui\icon-windows.ico"
+!endif
 !define UNINSTALL_KEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\cn.careke.novadesk.novadesk"
 !define APP_PATH_KEY "Software\Microsoft\Windows\CurrentVersion\App Paths\novadesk.exe"
 
 Name "${APP_NAME}"
-OutFile "..\..\dist\novadesk-windows-${APP_ARCH}-setup.exe"
+OutFile "${OUT_FILE}"
 InstallDir "$LOCALAPPDATA\Programs\novadesk"
 RequestExecutionLevel user
 
@@ -40,8 +48,8 @@ VIAddVersionKey /LANG=1033 "ProductVersion" "${VERSION}"
 VIAddVersionKey /LANG=1033 "CompanyName" "novadesk"
 VIAddVersionKey /LANG=1033 "LegalCopyright" "(c) 2026 root462 - MIT"
 
-!define MUI_ICON "..\..\internal\gui/icon-windows.ico"
-!define MUI_UNICON "..\..\internal\gui/icon-windows.ico"
+!define MUI_ICON "${APP_ICON}"
+!define MUI_UNICON "${APP_ICON}"
 !define MUI_ABORTWARNING
 
 !insertmacro MUI_PAGE_WELCOME

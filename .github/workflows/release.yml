@@ -89,12 +89,17 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p dist
-          rm -rf .dmg
-          mkdir -p .dmg
-          ditto novadesk.app .dmg/novadesk.app
-          ln -s /Applications .dmg/Applications
-          hdiutil create -volname novadesk -srcfolder .dmg -ov -format UDZO "dist/novadesk-darwin-$ARCH.dmg"
-          rm -rf .dmg
+          STAGE=$(mktemp -d "${RUNNER_TEMP:-/tmp}/novadesk-dmg.XXXXXX")
+          trap 'rm -rf "$STAGE"' EXIT
+          mkdir -p "$STAGE/root"
+          ditto novadesk.app "$STAGE/root/novadesk.app"
+          ln -s /Applications "$STAGE/root/Applications"
+          ok=0
+          for attempt in 1 2 3; do
+            if hdiutil create -volname novadesk -srcfolder "$STAGE/root" -ov -format UDZO "dist/novadesk-darwin-$ARCH.dmg"; then ok=1; break; fi
+            sleep 5
+          done
+          [ "$ok" = 1 ]
       - name: Notarise (optional)
         env:
           APPLE_ID: ${{ secrets.APPLE_ID }}
