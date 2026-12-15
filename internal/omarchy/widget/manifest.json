@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "id": "cn.careke.novadesk",
+  "name": "novadesk",
+  "version": "1.0.0",
+  "author": "novadesk",
+  "license": "MIT",
+  "description": "novadesk's icon in the bar: a click drops down its panel, a right click opens its window.",
+  "kinds": ["bar-widget"],
+  "entryPoints": {
+    "barWidget": "Widget.qml"
+  },
+  "barWidget": {
+    "displayName": "novadesk",
+    "description": "Pick every agent's model from the bar: a click drops down novadesk's panel, a right click opens its window.",
+    "category": "AI",
+    "aliases": ["novadesk"],
+    "allowMultiple": false,
+    "defaultSection": "right"
+  }
+}

@@ -1,0 +1,9 @@
+<component name="libraryTable">
+  <library name="chat-demo-v0.1.1">
+    <CLASSES>
+      <root url="jar://$PROJECT_DIR$/internal/gateway/chatpage/chat-demo-v0.1.1.zip!/" />
+    </CLASSES>
+    <JAVADOC />
+    <SOURCES />
+  </library>
+</component>

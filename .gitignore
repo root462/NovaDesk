@@ -1,0 +1,17 @@
+/novadesk
+/novadesk.exe
+/novadesk.app/
+/dist/
+/novadesk-dev
+/rsrc_windows_*.syso
+/novadesk-dev-backend
+/novadesk-dev.new
+/internal/update/launcher-*.com
+/internal/gui/assets.zip
+/internal/*/*.json.gz
+/.overlay/
+/.leandeps/
+/internal/conptypair/amd64/
+/internal/conptypair/arm64/
+/.amp/portals/*
+.DS_Store

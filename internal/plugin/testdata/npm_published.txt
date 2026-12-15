@@ -1,0 +1,25 @@
+# Packages npm's own registry has published, each read with
+# `npm view <package> version --registry https://registry.npmjs.org`
+# (2026-12-11). Every package novadesk names for anyone to install (its
+# built-in list, what to use instead of one withdrawn or held back, where a
+# retired built-in moves) must be here: one npm doesn't have fails to
+# install for whoever can't read the community repo's dist branch
+# (iGuangAI on X: agy-cli). Add a package here only after npm answers it.
+@novadesk-community/middleware-model-map
+@novadesk-community/middleware-param-override
+@novadesk-community/middleware-system-prompt
+@novadesk-community/middleware-think-tags
+@novadesk-community/middleware-word-guard
+@novadesk-community/opencode-agy-tui-auth
+@novadesk-community/opencode-commandcode-auth
+@novadesk-community/opencode-cursor-auth
+@novadesk-community/opencode-devin-auth
+@novadesk-community/opencode-factory-auth
+@novadesk-community/opencode-grok-auth
+@novadesk-community/opencode-kiro-auth
+@novadesk-community/opencode-mimo-auth
+@novadesk-community/opencode-qoder-auth
+@novadesk-community/opencode-workbuddy-auth
+@novadesk-community/opencode-zcode-auth
+@novadesk-community/opencode-zed-auth
+@novadesk-community/opencode-zen-free-auth

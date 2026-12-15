@@ -1,0 +1,229 @@
+name: Release
+
+# Pushing a v* tag builds every release file, writes SHA256SUMS and signs it
+# with UPDATE_SIGNING_KEY (an Ed25519 PEM key), attests every file with
+# GitHub build provenance, and publishes the release on this repository.
+# The app's updater and the site both read this repository's releases.
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version to release (e.g., 0.1.0 — no v prefix; the v tag must exist)'
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+      ref: ${{ steps.version.outputs.ref }}
+    steps:
+      - name: Get version
+        id: version
+        env:
+          INPUT_VERSION: ${{ github.event.inputs.version }}
+        run: |
+          if [[ "$GITHUB_REF" == refs/tags/* ]]; then
+            REF="$GITHUB_REF_NAME"
+            VERSION="${REF#v}"
+          else
+            VERSION="$INPUT_VERSION"
+            REF="v$INPUT_VERSION"
+          fi
+          [[ "$VERSION" =~ ^[0-9][0-9A-Za-z.+-]*$ ]] || { echo "bad version: $VERSION" >&2; exit 1; }
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "ref=$REF" >> "$GITHUB_OUTPUT"
+
+  macos:
+    needs: prepare
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { arch: arm64, os: macos-15 }
+          - { arch: amd64, os: macos-15-intel }
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.prepare.outputs.ref }}
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - name: Build app
+        env:
+          VERSION: ${{ needs.prepare.outputs.version }}
+        run: make app VERSION="$VERSION"
+      - name: Sign app (optional)
+        env:
+          APPLE_CERT_P12: ${{ secrets.APPLE_CERT_P12 }}
+          APPLE_CERT_PASSWORD: ${{ secrets.APPLE_CERT_PASSWORD }}
+          APPLE_SIGN_IDENTITY: ${{ secrets.APPLE_SIGN_IDENTITY }}
+        if: env.APPLE_CERT_P12 != ''
+        run: |
+          set -euo pipefail
+          KC="$RUNNER_TEMP/build.keychain-db"
+          KCP=build-keychain-password
+          echo "$APPLE_CERT_P12" | base64 --decode > "$RUNNER_TEMP/cert.p12"
+          security create-keychain -p "$KCP" "$KC"
+          security unlock-keychain -p "$KCP" "$KC"
+          security import "$RUNNER_TEMP/cert.p12" -k "$KC" -P "$APPLE_CERT_PASSWORD" -T /usr/bin/codesign
+          security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k "$KCP" "$KC" >/dev/null
+          codesign --force --deep --options runtime --timestamp --entitlements build/darwin/novadesk.entitlements --keychain "$KC" --sign "$APPLE_SIGN_IDENTITY" novadesk.app
+          rm -f "$RUNNER_TEMP/cert.p12"
+      - name: Package app
+        env:
+          ARCH: ${{ matrix.arch }}
+        run: |
+          set -euo pipefail
+          mkdir -p dist
+          ditto -c -k --sequesterRsrc --keepParent novadesk.app "dist/novadesk-darwin-$ARCH.zip"
+          hdiutil create -volname novadesk -srcfolder novadesk.app -ov -format UDZO "dist/novadesk-darwin-$ARCH.dmg"
+      - name: Notarise (optional)
+        env:
+          APPLE_ID: ${{ secrets.APPLE_ID }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          APPLE_APP_PASSWORD: ${{ secrets.APPLE_APP_PASSWORD }}
+          ARCH: ${{ matrix.arch }}
+        if: env.APPLE_ID != ''
+        run: |
+          set -euo pipefail
+          for f in "dist/novadesk-darwin-$ARCH.zip" "dist/novadesk-darwin-$ARCH.dmg"; do
+            xcrun notarytool submit "$f" --apple-id "$APPLE_ID" --team-id "$APPLE_TEAM_ID" --password "$APPLE_APP_PASSWORD" --wait
+          done
+          xcrun stapler staple "dist/novadesk-darwin-$ARCH.dmg" || true
+      - uses: actions/upload-artifact@v4
+        with:
+          name: macos-${{ matrix.arch }}
+          path: dist/novadesk-darwin-${{ matrix.arch }}.*
+          if-no-files-found: error
+
+  linux:
+    needs: prepare
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { arch: amd64, os: ubuntu-24.04 }
+          - { arch: arm64, os: ubuntu-24.04-arm }
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.prepare.outputs.ref }}
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - name: Install GTK and WebKitGTK
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libgtk-3-dev libwebkit2gtk-4.1-dev
+      - name: Build app
+        env:
+          VERSION: ${{ needs.prepare.outputs.version }}
+        run: make release-linux VERSION="$VERSION"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: linux-${{ matrix.arch }}
+          path: dist/novadesk-linux-${{ matrix.arch }}
+          if-no-files-found: error
+
+  cross:
+    needs: prepare
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.prepare.outputs.ref }}
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - name: Build CLIs and Windows apps
+        env:
+          VERSION: ${{ needs.prepare.outputs.version }}
+        run: |
+          make release-cli VERSION="$VERSION"
+          make release-windows VERSION="$VERSION"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cross
+          path: dist/novadesk-*
+          if-no-files-found: error
+
+  publish:
+    needs: [prepare, macos, linux, cross]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.prepare.outputs.ref }}
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+      - name: Make patches from the previous release (optional)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REF: ${{ needs.prepare.outputs.ref }}
+          VERSION: ${{ needs.prepare.outputs.version }}
+        run: |
+          set -euo pipefail
+          sudo apt-get update && sudo apt-get install -y zstd
+          PREV=$(gh release list -R "$GITHUB_REPOSITORY" -L 30 --exclude-drafts --json tagName -q '.[].tagName' |
+            { grep -E '^v[0-9]+(\.[0-9]+)*$' || true; } | sort -V | grep -vx "$REF" | tail -1 || true)
+          if [ -n "$PREV" ]; then
+            mkdir -p "$RUNNER_TEMP/base"
+            if gh release download "$PREV" -R "$GITHUB_REPOSITORY" -D "$RUNNER_TEMP/base" --pattern 'novadesk-*' --clobber; then
+              go run ./build/delta -version "$VERSION" -from "${PREV#v}" -base "$RUNNER_TEMP/base" -dist dist || echo "::warning::no patches made from $PREV"
+            fi
+            rm -rf "$RUNNER_TEMP/base"
+          fi
+      - name: Write and sign SHA256SUMS
+        env:
+          VERSION: ${{ needs.prepare.outputs.version }}
+          UPDATE_SIGNING_KEY: ${{ secrets.UPDATE_SIGNING_KEY }}
+        run: |
+          set -euo pipefail
+          (cd dist && LC_ALL=C sha256sum $(find . -maxdepth 1 -type f ! -name 'SHA256SUMS' ! -name 'SHA256SUMS.sig' -printf '%f\n' | sort) > SHA256SUMS)
+          if [ -z "${UPDATE_SIGNING_KEY:-}" ]; then
+            echo "::error::UPDATE_SIGNING_KEY secret is not set"; exit 1
+          fi
+          printf '%s\n' "$UPDATE_SIGNING_KEY" > "$RUNNER_TEMP/update-key.pem"
+          printf 'novadesk release %s\n' "$VERSION" > "$RUNNER_TEMP/msg"
+          cat dist/SHA256SUMS >> "$RUNNER_TEMP/msg"
+          openssl pkeyutl -sign -rawin -inkey "$RUNNER_TEMP/update-key.pem" -in "$RUNNER_TEMP/msg" | base64 -w0 > dist/SHA256SUMS.sig
+          rm -f "$RUNNER_TEMP/update-key.pem" "$RUNNER_TEMP/msg"
+      - uses: actions/attest-build-provenance@v3
+        with:
+          subject-path: 'dist/*'
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REF: ${{ needs.prepare.outputs.ref }}
+        run: |
+          set -euo pipefail
+          if gh release view "$REF" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release upload "$REF" dist/* -R "$GITHUB_REPOSITORY" --clobber
+          else
+            gh release create "$REF" dist/* -R "$GITHUB_REPOSITORY" --verify-tag --title "novadesk $REF" --generate-notes --latest
+          fi
+          gh release view "$REF" -R "$GITHUB_REPOSITORY" --json assets -q '.assets | length'

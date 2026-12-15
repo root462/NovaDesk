@@ -1,0 +1,7 @@
+User-agent: *
+Disallow: /api/
+Disallow: /go/
+Disallow: /r/
+Disallow: /download
+
+Sitemap: https://novadesk.careke.cn/sitemap.xml
