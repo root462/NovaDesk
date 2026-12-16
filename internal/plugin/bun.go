@@ -456,6 +456,12 @@ var bunCommand = func(ctx context.Context, bun, dir string, args ...string) *exe
 		e = env()
 	}
 	cmd.Env = append(netproxy.EnvForBun(e), "BUN_INSTALL_CACHE_DIR="+installCacheDir())
+	if os.Getenv("BUN_TMPDIR") == "" {
+		tmp := bunTmpDir()
+		if os.MkdirAll(tmp, 0o755) == nil {
+			cmd.Env = append(cmd.Env, "BUN_TMPDIR="+tmp)
+		}
+	}
 	cmd.Env = append(cmd.Env, caEnv(cmd.Env, dir)...)
 	cmd.Env = append(cmd.Env, registryEnvFor(ctx, cmd.Env)...)
 	return cmd

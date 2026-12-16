@@ -15,6 +15,15 @@ func installCacheDir() string {
 	return filepath.Join(appdir.Runtime("bun"), "install-cache")
 }
 
+// bunTmpDir is Bun's temporary folder for installs, beside its install cache
+// where the user can write. Bun 1.4.2 on Windows picked a temp directory it
+// got EPERM on and refused every bun add ("EPERM accessing temporary
+// directory. Please set $BUN_TMPDIR or $BUN_INSTALL"); one the user names is
+// theirs and is left alone.
+func bunTmpDir() string {
+	return filepath.Join(appdir.Runtime("bun"), "tmp")
+}
+
 // pruneInstallCache takes out of Bun's install cache the versions
 // plugins/ no longer has installed. Bun never does: every version of every
 // plugin an update ever fetched stayed, 131 of them and growing by one

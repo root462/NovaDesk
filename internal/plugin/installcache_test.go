@@ -5,6 +5,7 @@ import (
 	"os"
 	"path/filepath"
 	"runtime"
+	"slices"
 	"testing"
 	"time"
 )
@@ -74,5 +75,29 @@ func TestInstallPrunesBunsCache(t *testing.T) {
 		if _, err := os.Stat(filepath.Join(links, "0.1.17@@registry.npmjs.org@@@1")); err != nil {
 			t.Errorf("the link to the version installed taken out: %v", err)
 		}
+	}
+}
+
+// Bun 1.4.2 on Windows refused every bun add when the temporary directory it
+// picked gave EPERM ("EPERM accessing temporary directory. Please set
+// $BUN_TMPDIR or $BUN_INSTALL"). bun add gets a temp folder beside the
+// install cache, made for it; one the user set is theirs.
+func TestBunAddIsGivenATempDir(t *testing.T) {
+	orig := bunCommand
+	offSandbox(t)
+	t.Setenv("BUN_TMPDIR", "")
+	cmd := orig(context.Background(), "bun", Dir(), "add", "x")
+	want := "BUN_TMPDIR=" + bunTmpDir()
+	if !slices.Contains(cmd.Env, want) {
+		t.Fatalf("bun add isn't given %s: %v", want, envVars(cmd.Env, "BUN_TMPDIR"))
+	}
+	if fi, err := os.Stat(bunTmpDir()); err != nil || !fi.IsDir() {
+		t.Fatalf("the temp directory isn't there: %v", err)
+	}
+
+	t.Setenv("BUN_TMPDIR", "/mine")
+	cmd = orig(context.Background(), "bun", Dir(), "add", "x")
+	if got := envVars(cmd.Env, "BUN_TMPDIR"); !slices.Equal(got, []string{"BUN_TMPDIR=/mine"}) {
+		t.Fatalf("the user's own BUN_TMPDIR = %v, want it alone", got)
 	}
 }
