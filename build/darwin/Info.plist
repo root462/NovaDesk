@@ -7,7 +7,9 @@
 	<key>CFBundleIdentifier</key><string>cn.careke.novadesk</string>
 	<key>CFBundleExecutable</key><string>novadesk</string>
 	<key>CFBundleIconFile</key><string>novadesk</string>
-	<key>CFBundleIconName</key><string>AppIcon</string>
+	<!-- CFBundleIconName (AppIcon / Assets.car) removed: Assets.car still
+	     holds the pre-penguin logo until make icons runs under Xcode 26;
+	     without it macOS falls back to novadesk.icns (the new penguin). -->
 	<key>CFBundlePackageType</key><string>APPL</string>
 	<key>CFBundleShortVersionString</key><string>@VERSION@</string>
 	<key>CFBundleVersion</key><string>@VERSION@</string>

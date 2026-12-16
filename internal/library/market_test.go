@@ -195,6 +195,32 @@ func TestPublisherIcons(t *testing.T) {
 	}
 }
 
+func TestNovadeskServersDrawTheWindowLogo(t *testing.T) {
+	own := []string{selfServerName, browserServerName, searchServerName, visionServerName, memoryServerName,
+		sessionsServerName, settingsServerName, mailboxServerName, ArtifactsServerName}
+	for _, id := range own {
+		i := slices.IndexFunc(featuredServers(), func(m MarketServer) bool { return m.ID == id })
+		if i < 0 {
+			t.Fatalf("%s isn't featured", id)
+		}
+		if got := featuredServers()[i].Icon; got != ownServerIcon {
+			t.Errorf("%s: icon %q, want %q", id, got, ownServerIcon)
+		}
+	}
+	for _, m := range featuredServers() {
+		if strings.HasPrefix(m.Icon, "asset:") && !slices.Contains(own, m.ID) {
+			t.Errorf("%s: local icon %q is only for novadesk's own servers", m.ID, m.Icon)
+		}
+	}
+	// one added before this still shows the window's logo, whatever the
+	// library saved for it
+	l := &Library{Icons: map[string]string{"novadesk mcp image": "https://novadesk.careke.cn/favicon.png"}}
+	s := Server{Name: "image", Command: "/Applications/novadesk.app/Contents/MacOS/novadesk", Args: []string{"mcp", "image"}}
+	if got := serverIcon(l, &s); got != ownServerIcon {
+		t.Errorf("serverIcon of novadesk-image = %q, want %q", got, ownServerIcon)
+	}
+}
+
 func TestIcons(t *testing.T) {
 	github := featured[slices.IndexFunc(featured, func(m MarketServer) bool { return m.ID == "github" })]
 	l := &Library{Icons: map[string]string{"npx @acme/tool": "https://acme.dev/icon.png"}}
@@ -229,12 +255,12 @@ func TestIcons(t *testing.T) {
 func TestOffered(t *testing.T) {
 	sandbox(t)
 	for u, want := range map[string]bool{
-		featured[0].Icon:                          true,
 		gh("someone"):                             true,
 		"https://github.com/a/b.png?size=96":      false, // not an owner's
 		"http://github.com/someone.png?size=96":   false,
 		"https://evil.example/tracker.png":        false,
 		"https://github.com/someone.png?size=960": false,
+		ownServerIcon:                             false, // drawn from the window's assets, never fetched
 	} {
 		if got := offered(u); got != want {
 			t.Errorf("offered(%s) = %v", u, got)

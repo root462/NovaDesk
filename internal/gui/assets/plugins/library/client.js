@@ -13345,16 +13345,19 @@ novadesk.plugin("library", (ctx) => {
     img.decoding = "async";
     img.loading = "lazy";
     img.referrerPolicy = "no-referrer";
-    // a server's own icon, picked here (library/server_icon.go)
+    // a server's own icon, picked here (library/server_icon.go); novadesk's
+    // own servers use the penguin shipped with the window
     const own = url.startsWith("own:");
+    const asset = url.startsWith("asset:");
     img.src = own ? "api/library/mcp-icon/" + encodeURIComponent(url.slice(4))
       : url.startsWith("file:") ? "api/icons/" + encodeURIComponent(url.slice(5))
+      : asset ? "icons/" + encodeURIComponent(url.slice(6) + ".svg")
       : "api/library/icon?u=" + encodeURIComponent(url);
-    if (/\.svg(\?|$)/i.test(url)) box.classList.add("svg");
+    if (!asset && /\.svg(\?|$)/i.test(url)) box.classList.add("svg");
     // a first fetch from GitHub can fail once (novadesk-community's avatar
     // showed an M on the user's first look), so it's asked once more
     img.onerror = () => {
-      if (own || img.dataset.again) return fallback();
+      if (own || asset || img.dataset.again) return fallback();
       img.dataset.again = "1";
       setTimeout(() => { if (img.isConnected) img.src = "api/library/icon?again=1&u=" + encodeURIComponent(url); }, 2000);
     };

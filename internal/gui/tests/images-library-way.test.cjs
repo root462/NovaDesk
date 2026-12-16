@@ -65,7 +65,7 @@ function fixture(lang, { libOn, have = false, imageGen = "", gateway = false }) 
     if (url.pathname === "/api/library") return json(lib());
     if (url.pathname === "/api/library/market/servers") {
       return json({ items: [
-        { id: "novadesk-image", name: "novadesk-image", title: "NovaDesk Image", publisher: "NovaDesk", description: "Generate and edit images with the image model set in NovaDesk.", transport: "stdio", runs: "novadesk", featured: true, optIn: true, have: have ? "novadesk-image" : "" },
+        { id: "novadesk-image", name: "novadesk-image", title: "NovaDesk Image", publisher: "NovaDesk", icon: "asset:novadesk", description: "Generate and edit images with the image model set in NovaDesk.", transport: "stdio", runs: "novadesk", featured: true, optIn: true, have: have ? "novadesk-image" : "" },
         { id: "fetch", name: "fetch", title: "Fetch", description: "Read the web.", transport: "stdio", runs: "uvx", featured: true, have: "" },
       ] });
     }
@@ -170,6 +170,14 @@ for (const engine of (process.env.BROWSER ? [process.env.BROWSER] : ["chromium",
         const { page } = await open(lang, 1100, { libOn: true, have: true });
         await row(page).locator("button.image-gen-tool").click();
         await page.locator('#view-library .mk[data-market="mcp"] .mk-card[data-id="novadesk-image"]').waitFor();
+        // novadesk's own server draws the penguin shipped with the window,
+        // not an icon fetched from the site
+        const icon = page.locator('#view-library .mk[data-market="mcp"] .mk-card[data-id="novadesk-image"] .mk-icon img');
+        assert.ok((await icon.getAttribute("src")).endsWith("/icons/novadesk.svg"), "the window's penguin");
+        await page.waitForFunction(() => {
+          const i = document.querySelector('#view-library .mk[data-market="mcp"] .mk-card[data-id="novadesk-image"] .mk-icon img');
+          return i && i.complete && i.naturalWidth > 0;
+        });
         assert.equal(await page.locator("#view-library").isVisible(), true);
         assert.equal(await page.locator("#modal .mk-sheet").count(), 0);
         assert.deepEqual(page.errors, []);

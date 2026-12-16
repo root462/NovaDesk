@@ -59,6 +59,9 @@ for (const engine of (process.env.BROWSER ? [process.env.BROWSER] : ["chromium",
       assert.equal(await brand.isVisible(), c.shown, where);
       if (c.shown) {
         assert.ok(await brand.locator(".logo svg").isVisible(), `${where}: logo`);
+        // the logo is large enough to read
+        const size = await brand.locator(".logo svg").evaluate((s) => { const r = s.getBoundingClientRect(); return { w: r.width, h: r.height }; });
+        assert.ok(size.w >= 22 && size.h >= 22, `${where}: logo ${size.w}x${size.h}`);
         // a header short of room keeps the logo only (fitTop's tight)
         const tight = !side && await page.locator(".top.tight").count();
         if (!tight) assert.ok(await brand.getByText("novadesk", { exact: true }).isVisible(), `${where}: name`);

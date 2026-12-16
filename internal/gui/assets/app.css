@@ -314,7 +314,7 @@ body:not(.window.linux) #winclose { display: none; }
 /* the novadesk flaps, flicks its tail and bobs when the window opens and on
    hover. It moves in pieces cut from the logo, and is drawn whole at rest, so
    the cuts never show. */
-.logo svg { display: block; overflow: visible; }
+.logo svg { display: block; overflow: visible; width: 22px; height: 22px; }
 .logo .parts, .logo.wag .whole { display: none; }
 .logo.wag .parts { display: inline; }
 .logo .tail { transform-box: view-box; transform-origin: 8.6px 19.25px; }

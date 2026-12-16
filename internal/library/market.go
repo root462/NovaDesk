@@ -181,6 +181,12 @@ var featured = []MarketServer{
 // carried to another computer, which reads it as its own (self_here.go).
 const novadeskCommand = "novadesk"
 
+// ownServerIcon marks novadesk's own servers in the market: the window draws
+// its penguin logo from its own assets (library client.js logo), not a
+// picture through the icon proxy. The site's favicon kept an older bird, and
+// a cached copy showed it on every NovaDesk server.
+const ownServerIcon = "asset:novadesk"
+
 // selfServerName is the name novadesk's own image generation server is written
 // under, in every agent's config.
 const selfServerName = "novadesk-image"
@@ -190,7 +196,7 @@ const selfServerName = "novadesk-image"
 // in the project. It costs what the model does, so it is given only to the
 // agents picked for it.
 func selfServer() MarketServer {
-	m := localServer(selfServerName, "NovaDesk Image", "NovaDesk", "https://novadesk.careke.cn/favicon.png", "https://novadesk.careke.cn",
+	m := localServer(selfServerName, "NovaDesk Image", "NovaDesk", ownServerIcon, "https://novadesk.careke.cn",
 		"Generate and edit images with the image model set in NovaDesk (Settings › Models › Images), and make short videos with a video model set up in NovaDesk (Grok Imagine, Seedance), saved in the project.", novadeskCommand, []string{"mcp", "image"})
 	m.OptIn = true
 	return m
@@ -204,7 +210,7 @@ const browserServerName = "novadesk-browser"
 // sets up (gateway/browser.go). It acts as the user wherever they are
 // signed in, so it is given only to the agents picked for it.
 func browserServer() MarketServer {
-	m := localServer(browserServerName, "NovaDesk Browser", "NovaDesk", "https://novadesk.careke.cn/favicon.png", "https://novadesk.careke.cn",
+	m := localServer(browserServerName, "NovaDesk Browser", "NovaDesk", ownServerIcon, "https://novadesk.careke.cn",
 		"Use your own browser: your tabs, signed in to the sites you use. Open pages, click, type, upload, read and take screenshots, through the NovaDesk Browser extension.", novadeskCommand, []string{"mcp", "browser"})
 	m.OptIn = true
 	return m
@@ -222,7 +228,7 @@ const searchServerName = "novadesk-web-search"
 // or the search API it asks charges, and an agent mostly has a search of
 // its own, so it is given only to the agents picked for it.
 func searchServer() MarketServer {
-	m := localServer(searchServerName, "NovaDesk Web Search", "NovaDesk", "https://novadesk.careke.cn/favicon.png", "https://novadesk.careke.cn",
+	m := localServer(searchServerName, "NovaDesk Web Search", "NovaDesk", ownServerIcon, "https://novadesk.careke.cn",
 		"Search the web with the search set in NovaDesk (Settings › Models › Web search), and read a page by its URL.", novadeskCommand, []string{"mcp", "search"})
 	m.OptIn = true
 	return m
@@ -242,7 +248,7 @@ const visionServerName = "novadesk-vision"
 // most agents' models see for themselves, so it is given only to the
 // agents picked for it.
 func visionServer() MarketServer {
-	m := localServer(visionServerName, "NovaDesk Image Recognition", "NovaDesk", "https://novadesk.careke.cn/favicon.png", "https://novadesk.careke.cn",
+	m := localServer(visionServerName, "NovaDesk Image Recognition", "NovaDesk", ownServerIcon, "https://novadesk.careke.cn",
 		"Read an image (a file, a URL, a screenshot) with the image recognition model set in NovaDesk (Settings › Models › Images), for a model that can't see.", novadeskCommand, []string{"mcp", "vision"})
 	m.OptIn = true
 	return m
@@ -260,7 +266,7 @@ const memoryServerName = "novadesk-memory"
 // shared and costs nothing, so, unlike novadesk's other servers, it is given
 // to every agent that can take it.
 func memoryServer() MarketServer {
-	return localServer(memoryServerName, "NovaDesk Memory", "NovaDesk", "https://novadesk.careke.cn/favicon.png", "https://novadesk.careke.cn",
+	return localServer(memoryServerName, "NovaDesk Memory", "NovaDesk", ownServerIcon, "https://novadesk.careke.cn",
 		"Memory shared by every agent: your preferences, rules and what each project needs, kept in NovaDesk. Agents search it when they start a task and before asking again, and save what you ask them to remember.", novadeskCommand, []string{"mcp", "memory"})
 }
 
@@ -274,7 +280,7 @@ const sessionsServerName = "novadesk-sessions"
 // SessionsMCPPath (cryingLiu on X). An agent given it reads the user's
 // other conversations, so it is given only to the agents picked for it.
 func sessionsServer() MarketServer {
-	m := localServer(sessionsServerName, "NovaDesk Sessions", "NovaDesk", "https://novadesk.careke.cn/favicon.png", "https://novadesk.careke.cn",
+	m := localServer(sessionsServerName, "NovaDesk Sessions", "NovaDesk", ownServerIcon, "https://novadesk.careke.cn",
 		"Search and read what was said in every agent's sessions on this computer: an earlier conversation, decision or fix, from Claude Code, Codex or any agent NovaDesk reads.", novadeskCommand, []string{"mcp", "sessions"})
 	m.OptIn = true
 	return m
@@ -291,7 +297,7 @@ const settingsServerName = "novadesk-settings"
 // (gandli on X). An agent given it changes what other agents run on, so
 // it is given only to the agents picked for it.
 func settingsServer() MarketServer {
-	m := localServer(settingsServerName, "NovaDesk Settings", "NovaDesk", "https://novadesk.careke.cn/favicon.png", "https://novadesk.careke.cn",
+	m := localServer(settingsServerName, "NovaDesk Settings", "NovaDesk", ownServerIcon, "https://novadesk.careke.cn",
 		"Read how NovaDesk is set up (agents and their models, providers, routing groups, settings) and change an agent's model or a model setting when you ask. No key or sign-in is read, and nothing is removed.", novadeskCommand, []string{"mcp", "settings"})
 	m.OptIn = true
 	return m
@@ -308,7 +314,7 @@ const mailboxServerName = "novadesk-mailbox"
 // one agent posts is read by the others as part of their work, so it is
 // given only to the agents picked for it.
 func mailboxServer() MarketServer {
-	m := localServer(mailboxServerName, "NovaDesk Mailbox", "NovaDesk", "https://novadesk.careke.cn/favicon.png", "https://novadesk.careke.cn",
+	m := localServer(mailboxServerName, "NovaDesk Mailbox", "NovaDesk", ownServerIcon, "https://novadesk.careke.cn",
 		"Channels where your agents, in Claude Code, Codex, OpenCode or any other, write to each other to share out and coordinate work: post, read on from where they left off, and wait for an answer.", novadeskCommand, []string{"mcp", "mailbox"})
 	m.OptIn = true
 	return m
@@ -1168,7 +1174,9 @@ var registryOwners = sync.OnceValue(func() []registryOwner {
 		if _, ok := shown[serverKey(&m.server)]; !ok {
 			shown[serverKey(&m.server)] = m.Icon
 		}
-		icons[m.Icon] = true
+		if !strings.HasPrefix(m.Icon, "asset:") { // drawn from the window's assets, never fetched
+			icons[m.Icon] = true
+		}
 	}
 	var out []registryOwner
 	for i := range snap {
