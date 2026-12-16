@@ -205,7 +205,7 @@ func encodePeriodUsage() []byte {
 	plan = AppendInt32(plan, 4, 20000)
 	plan = AppendInt32(plan, 5, 20000)
 	plan = AppendBool(plan, 6, false)
-	plan = AppendString(plan, 7, "NovaDesk local account is active.")
+	plan = AppendString(plan, 7, "NovaDesk local Ultra plan is active.")
 	plan = AppendInt32(plan, 8, 0)
 	plan = AppendInt32(plan, 9, 0)
 	var out []byte
@@ -215,9 +215,9 @@ func encodePeriodUsage() []byte {
 	out = AppendBytes(out, 4, AppendString(nil, 8, "user"))
 	out = AppendInt32(out, 5, 99999999)
 	out = AppendBool(out, 6, true)
-	out = AppendString(out, 7, "Local account active")
-	out = AppendString(out, 11, "Local account active")
-	out = AppendString(out, 12, "Local account active")
+	out = AppendString(out, 7, "Ultra plan active")
+	out = AppendString(out, 11, "Ultra plan active")
+	out = AppendString(out, 12, "Ultra plan active")
 	return out
 }
 

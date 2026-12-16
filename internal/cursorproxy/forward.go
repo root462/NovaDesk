@@ -1,6 +1,7 @@
 package cursorproxy
 
 import (
+	"bytes"
 	"compress/gzip"
 	"io"
 	"net/http"
@@ -75,6 +76,63 @@ func ForwardWith(transport http.RoundTripper, w http.ResponseWriter, r *http.Req
 	copyHeaders(w.Header(), resp.Header)
 	w.WriteHeader(resp.StatusCode)
 	copyFlushing(w, resp.Body)
+}
+
+// BufferedResponse is an upstream Cursor response read in full, so the
+// caller can inspect it (the plan in stripe_profile, a model list) and merge
+// or replace it.
+type BufferedResponse struct {
+	Status int
+	Header http.Header
+	Body   []byte
+}
+
+// ForwardResponse sends r on to Cursor's real backend and reads the whole
+// response, uncompressed (accept-encoding: identity), as BYOK's buffered
+// forward does.
+func ForwardResponse(r *http.Request) (*BufferedResponse, error) {
+	host := HostOnly(r.Host)
+	if host == "" && r.URL != nil {
+		host = HostOnly(r.URL.Host)
+	}
+	var body []byte
+	if r.Body != nil {
+		var err error
+		if body, err = io.ReadAll(io.LimitReader(r.Body, 64<<20)); err != nil {
+			return nil, err
+		}
+	}
+	out := r.Clone(r.Context())
+	out.RequestURI = ""
+	if IsCursorHost(host) {
+		out.URL.Scheme = "https"
+		out.URL.Host = host
+	} else if !out.URL.IsAbs() {
+		out.URL.Scheme = "http"
+		out.URL.Host = host
+	}
+	if out.Host == "" {
+		out.Host = host
+	}
+	out.Header.Del("Proxy-Connection")
+	out.Header.Del("Proxy-Authorization")
+	out.Header.Set("Accept-Encoding", "identity")
+	out.Header.Set("Connect-Accept-Encoding", "identity")
+	out.Body = io.NopCloser(bytes.NewReader(body))
+	out.ContentLength = int64(len(body))
+	out.GetBody = func() (io.ReadCloser, error) {
+		return io.NopCloser(bytes.NewReader(body)), nil
+	}
+	resp, err := defaultTransport.RoundTrip(out)
+	if err != nil {
+		return nil, err
+	}
+	defer resp.Body.Close()
+	b, err := io.ReadAll(io.LimitReader(resp.Body, 64<<20))
+	if err != nil {
+		return nil, err
+	}
+	return &BufferedResponse{Status: resp.StatusCode, Header: resp.Header.Clone(), Body: b}, nil
 }
 
 func copyHeaders(dst, src http.Header) {

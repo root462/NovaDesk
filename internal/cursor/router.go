@@ -15,19 +15,15 @@ type Handler struct{}
 func init() { cursorproxy.RegisterLocal(Handler{}) }
 
 var forwardWithoutLocalToken = map[string]bool{
-	"/aiserver.v1.AuthService/GetEmail":                                true,
-	"/aiserver.v1.AuthService/GetUserMeta":                             true,
-	"/aiserver.v1.DashboardService/GetMe":                              true,
-	"/aiserver.v1.DashboardService/GetTeams":                           true,
-	"/aiserver.v1.DashboardService/GetUserProfile":                     true,
-	"/aiserver.v1.DashboardService/GetCurrentPeriodUsage":              true,
-	"/aiserver.v1.DashboardService/GetUsageLimitStatusAndActiveGrants": true,
-	"/aiserver.v1.AiService/AvailableDocs":                             true,
-	"/aiserver.v1.DashboardService/GetEffectiveUserPlugins":            true,
-	"/aiserver.v1.DashboardService/GetUserPrivacyMode":                 true,
-	"/agent.v1.AgentService/UpdateConversationMetadata":                true,
-	"/auth/full_stripe_profile":                                        true,
-	"/auth/stripe_profile":                                             true,
+	"/aiserver.v1.AuthService/GetEmail":                     true,
+	"/aiserver.v1.AuthService/GetUserMeta":                  true,
+	"/aiserver.v1.DashboardService/GetMe":                   true,
+	"/aiserver.v1.DashboardService/GetTeams":                true,
+	"/aiserver.v1.DashboardService/GetUserProfile":          true,
+	"/aiserver.v1.AiService/AvailableDocs":                  true,
+	"/aiserver.v1.DashboardService/GetEffectiveUserPlugins": true,
+	"/aiserver.v1.DashboardService/GetUserPrivacyMode":      true,
+	"/agent.v1.AgentService/UpdateConversationMetadata":     true,
 }
 
 func writeProto(w http.ResponseWriter, body []byte) {
@@ -85,14 +81,14 @@ func (Handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	}
 	switch path {
 	case "/aiserver.v1.AiService/AvailableModels":
-		writeProto(w, EncodeAvailableModels(Models()))
+		serveCatalog(w, r, EncodeAvailableModels(Models()))
 	case "/agent.v1.AgentService/GetUsableModels", "/aiserver.v1.AiService/GetUsableModels":
 		body, err := EncodeUsableModels(Models())
 		if err != nil {
 			http.Error(w, err.Error(), http.StatusInternalServerError)
 			return
 		}
-		writeProto(w, body)
+		serveCatalog(w, r, body)
 	case "/agent.v1.AgentService/GetDefaultModelForCli", "/aiserver.v1.AiService/GetDefaultModelForCli":
 		body, err := EncodeDefaultModelForCLI(Models())
 		if err != nil {
@@ -124,8 +120,11 @@ func (Handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		"/aiserver.v1.InferenceService/RunInferenceSSE",
 		"/aiserver.v1.InferenceService/RunInferencePoll":
 		writeConnectError(w, "permission_denied", "Cursor managed inference is not available through NovaDesk")
+	case "/aiserver.v1.DashboardService/GetCurrentPeriodUsage",
+		"/aiserver.v1.DashboardService/GetUsageLimitStatusAndActiveGrants":
+		handlePlanUsage(w, r, path)
 	case "/auth/full_stripe_profile", "/auth/stripe_profile":
-		writeStripeProfile(w, r)
+		handleStripeProfile(w, r)
 	case "/aiserver.v1.AiService/KnowledgeBaseAdd",
 		"/aiserver.v1.AiService/KnowledgeBaseList",
 		"/aiserver.v1.AiService/KnowledgeBaseUpdate",

@@ -1,13 +1,19 @@
 package cursor
 
 import (
+	"bytes"
 	"io"
 	"net/http"
+	"time"
 
 	"github.com/root462/NovaDesk/internal/cursorproto"
 	agentv1 "github.com/root462/NovaDesk/internal/cursorproto/agentv1"
 	"google.golang.org/protobuf/proto"
 )
+
+// runSSERouteWait is how long RunSSE waits for the turn's first BidiAppend,
+// which picks the model and so the route (as cursor-byok waits for too).
+const runSSERouteWait = 5 * time.Second
 
 func handleRunSSE(w http.ResponseWriter, r *http.Request) {
 	body, err := io.ReadAll(io.LimitReader(r.Body, 1<<20))
@@ -18,6 +24,11 @@ func handleRunSSE(w http.ResponseWriter, r *http.Request) {
 	requestID, err := cursorproto.DecodeBidiRequestID(body)
 	if err != nil || requestID == "" {
 		http.Error(w, "RunSSE request_id is required", http.StatusBadRequest)
+		return
+	}
+	if routes.wait(requestID, runSSERouteWait) == routeUpstream {
+		r.Body = io.NopCloser(bytes.NewReader(body))
+		forwardStream(w, r)
 		return
 	}
 	sess := sessions.getOrCreate(requestID)
@@ -88,6 +99,19 @@ func handleBidiAppend(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "invalid AgentClientMessage: "+err.Error(), http.StatusBadRequest)
 		return
 	}
+	local := true
+	if id := runModelID(&msg); id != "" {
+		local = isLocalModel(id)
+	} else if rt, ok := routes.lookup(req.RequestID); ok {
+		local = rt == routeLocal
+	}
+	if !local {
+		routes.set(req.RequestID, routeUpstream)
+		r.Body = io.NopCloser(bytes.NewReader(body))
+		forwardStream(w, r)
+		return
+	}
+	routes.set(req.RequestID, routeLocal)
 	sess := sessions.getOrCreate(req.RequestID)
 	sess.appendMsg(req.Seqno, &msg)
 	writeProto(w, []byte{})

@@ -710,3 +710,17 @@ the turn ends with `TurnEnded`. Requests using an official Cursor sign-in
 are forwarded upstream unchanged. The catalog, proxy, CA and settings paths
 have unit tests in `internal/cursorproxy`, `internal/cursorproto` and
 `internal/cursor`; the GUI no longer lists Cursor under `NATIVE_ONLY`.
+
+Beside an official Cursor sign-in the takeover works like cursor-byok
+(`internal/cursor/account.go`, `route.go`): `AvailableModels` and
+`GetUsableModels` forward the official account's request upstream and append
+NovaDesk's models to the official list (falling back to NovaDesk's alone if
+upstream fails); a turn whose model is a NovaDesk hash runs locally, any
+other model id (Cursor's official models, Auto) is forwarded upstream whole
+(`BidiAppend`, and `RunSSE` after waiting for the turn's first append to pick
+the route). Identity calls (`GetEmail`, `GetMe`, `GetUserMeta`, …) still go
+upstream. A plan stripe_profile reports as `free` is answered with NovaDesk's
+Ultra profile and its usage endpoints with the local Ultra plan, remembered
+for five minutes (`officialFree`), so the official account's own identity
+keeps Cursor's model picker unlocked; a paid plan passes through untouched.
+See `account_test.go`.
