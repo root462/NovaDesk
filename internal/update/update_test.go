@@ -38,6 +38,27 @@ func TestNewer(t *testing.T) {
 	}
 }
 
+func TestLegacyNeeds(t *testing.T) {
+	for _, c := range []struct {
+		needs, have string
+		want        bool
+	}{
+		{"0.1.3427", "0.1.1", true},
+		{"0.1.676", "0.1.0", true},
+		{"0.1.3427", "0.1.99", true},
+		{"0.1.3427", "0.2.0", false},
+		// an old novadesk still has to compare the old numbering normally
+		{"0.1.3427", "0.1.5100", false},
+		{"0.1.99", "0.1.1", false},
+		{"0.1.2", "0.1.1", false},
+		{"0.1.100", "0.1.1-rc.1", true},
+	} {
+		if got := LegacyNeeds(c.needs, c.have); got != c.want {
+			t.Errorf("LegacyNeeds(%q, %q) = %v, want %v", c.needs, c.have, got, c.want)
+		}
+	}
+}
+
 func TestReleased(t *testing.T) {
 	for v, want := range map[string]bool{"0.1.0": true, "v1.2.3": true, "dev": false, "0bcb2cc-dirty": false, "v0.1.0-3-g0bcb2cc": false} {
 		if Released(v) != want {
@@ -50,7 +71,7 @@ func TestHomebrew(t *testing.T) {
 	for exe, want := range map[string]bool{
 		"/opt/homebrew/Cellar/novadesk/0.1.126/bin/novadesk":              true,
 		"/home/linuxbrew/.linuxbrew/Cellar/novadesk/0.1.126/bin/novadesk": true,
-		"/usr/local/bin/novadesk":                                       false,
+		"/usr/local/bin/novadesk":                                         false,
 		"/Applications/novadesk.app/Contents/MacOS/novadesk":              false,
 	} {
 		if Homebrew(exe) != want {

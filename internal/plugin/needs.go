@@ -61,8 +61,10 @@ func tooNew(pkg, version string) string {
 }
 
 // newerThanThis is needs when it is a novadesk newer than this one, else "".
+// A requirement from the old 0.1.<build> numbering is met by 0.1.0's semver
+// numbering (update.LegacyNeeds).
 func newerThanThis(needs string) string {
-	if needs == "" || !update.Released(NovaDeskVersion) || !update.Newer(needs, NovaDeskVersion) {
+	if needs == "" || !update.Released(NovaDeskVersion) || update.LegacyNeeds(needs, NovaDeskVersion) || !update.Newer(needs, NovaDeskVersion) {
 		return ""
 	}
 	return needs

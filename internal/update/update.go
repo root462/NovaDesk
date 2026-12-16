@@ -244,6 +244,27 @@ func Newer(a, b string) bool {
 	return comparePre(x.pre, y.pre) > 0
 }
 
+// legacyBuild is the smallest patch a 0.1.x version of the old build-count
+// release numbering has when plugins ask for it (0.1.676 was the oldest a
+// community plugin named); the semver numbering that began at 0.1.0 counts
+// releases and stays below it for a long while.
+const legacyBuild = 100
+
+// LegacyNeeds reports whether needs, the novadesk a plugin's engines asks
+// for, is from the old 0.1.<build> numbering and have is a novadesk of the
+// semver numbering begun at 0.1.0. That one was imported from the source of
+// the old builds, after every one of them, so it supersedes an old
+// requirement; without this, a plugin asking ">=0.1.3427" is refused on
+// 0.1.1 (3427 > 1).
+func LegacyNeeds(needs, have string) bool {
+	n, h := parse(needs), parse(have)
+	if n == nil || h == nil || n.pre != "" ||
+		n.n[0] != 0 || n.n[1] != 1 || n.n[2] < legacyBuild {
+		return false
+	}
+	return h.n[0] == 0 && h.n[1] == 1 && h.n[2] < legacyBuild
+}
+
 // comparePre orders two pre-releases the way semver does (§11): no
 // pre-release comes after any; otherwise identifier by identifier, numbers
 // as numbers ("beta.10" after "beta.9"), a number before a word, and a

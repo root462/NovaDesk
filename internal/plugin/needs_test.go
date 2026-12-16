@@ -47,6 +47,25 @@ func TestNeedsOf(t *testing.T) {
 	}
 }
 
+// A plugin written against the old 0.1.<build> numbering (>=0.1.3427) runs
+// on 0.1.1, whose semver numbering began after the import; a requirement of
+// that numbering is still held back from an older release.
+func TestLegacyRequirementRunsOnRenumberedNovaDesk(t *testing.T) {
+	for _, c := range []struct{ needs, have, want string }{
+		{"0.1.3427", "0.1.1", ""},
+		{"0.1.676", "0.1.1", ""},
+		{"0.1.6322", "0.1.0", ""},
+		{"0.1.3427", "0.1.3400", "0.1.3427"},
+		{"0.1.5217", "0.1.5100", "0.1.5217"},
+		{"0.1.2", "0.1.1", "0.1.2"},
+	} {
+		asNovaDesk(t, c.have)
+		if got := newerThanThis(c.needs); got != c.want {
+			t.Errorf("newerThanThis(%q) on %s = %q, want %q", c.needs, c.have, got, c.want)
+		}
+	}
+}
+
 // npm's answer names the novadesk a version needs (engines.novadesk), and an
 // engines this doesn't read loses nothing else.
 func TestNPMToldTheNovaDeskItNeeds(t *testing.T) {
